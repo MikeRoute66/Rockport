@@ -41,12 +41,19 @@ def check_site(url, channel):
         page.on("pageerror", lambda error: page_errors.append(str(error)))
         page.on("response", lambda response: failed_responses.append(response.url) if response.status >= 400 else None)
         page.add_init_script("""window.lastRaceState = null;
+          window.raceInitializations = 0;
           window.Worker = class extends Worker {
             constructor(...args) {
               super(...args);
               this.addEventListener("message", ({data}) => {
                 if (data.type === "state") window.lastRaceState = JSON.parse(data.json);
               });
+            }
+            postMessage(message, ...options) {
+              if (message.type === "input" && JSON.parse(message.json).type === "init") {
+                window.raceInitializations++;
+              }
+              super.postMessage(message, ...options);
             }
           };""")
         page.goto(url)
@@ -67,6 +74,35 @@ def check_site(url, channel):
         try:
             page.wait_for_function("lastRaceState?.speed_mps > 0.5", timeout=20000)
             page.locator(".stock-track-layer canvas").first.wait_for(state="visible")
+            # Check the angle used by the driving canvas as well as the worker telemetry.
+            page.evaluate("""() => {
+              const ctx = document.querySelector('#ctx').getContext('2d');
+              const rotate = ctx.rotate.bind(ctx);
+              window.drawnSteering = new Set();
+              ctx.rotate = angle => {
+                const state = window.lastRaceState;
+                if (state && Math.abs(state.steer_wheel_rad) > 0.02
+                    && Math.abs(angle - (state.heading + state.steer_wheel_rad)) < 1e-8) {
+                  window.drawnSteering.add(Math.sign(state.steer_wheel_rad));
+                }
+                rotate(angle);
+              };
+            }""")
+            for key, sign in (("ArrowRight", 1), ("ArrowLeft", -1)):
+                page.keyboard.down(key)
+                try:
+                    page.wait_for_function("sign => drawnSteering.has(sign)", arg=sign)
+                finally:
+                    page.keyboard.up(key)
+        finally:
+            page.keyboard.up("ArrowUp")
+        assert page.evaluate("raceInitializations") == 1
+        page.locator("#pause-button").click()
+        page.locator("#resume-button").click()
+        page.keyboard.down("ArrowUp")
+        try:
+            page.wait_for_function("lastRaceState?.init_seq === 2 && lastRaceState.throttle_in > 0")
+            assert page.evaluate("raceInitializations") == 2
         finally:
             page.keyboard.up("ArrowUp")
         page.evaluate('document.fonts.load(\'16px "Press Start 2P"\')')

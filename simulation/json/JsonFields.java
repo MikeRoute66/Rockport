@@ -3,6 +3,8 @@ package rockport.simulation.json;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -10,6 +12,10 @@ import java.util.regex.Pattern;
 public final class JsonFields {
     private static final Pattern STRING_FIELD = Pattern.compile("\"([^\"]+)\"\\s*:\\s*\"([^\"]*)\"");
     private static final Pattern TYPE_PATTERN = Pattern.compile("\"type\"\\s*:\\s*\"([^\"]+)\"");
+    // Keys come from the protocol readers. Share patterns, but give each packet its own matcher.
+    private static final Map<String, Pattern> NUMERIC_FIELDS = new ConcurrentHashMap<>();
+    private static final Map<String, Pattern> BOOLEAN_FIELDS = new ConcurrentHashMap<>();
+    private static final Map<String, Pattern> ARRAY_FIELDS = new ConcurrentHashMap<>();
 
     private JsonFields() {}
 
@@ -181,9 +187,18 @@ public final class JsonFields {
         return null;
     }
 
+    private static Pattern numericField(String key) {
+        return NUMERIC_FIELDS.computeIfAbsent(key, k ->
+                Pattern.compile("\"" + Pattern.quote(k) + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)"));
+    }
+
+    private static Pattern booleanField(String key) {
+        return BOOLEAN_FIELDS.computeIfAbsent(key, k ->
+                Pattern.compile("\"" + Pattern.quote(k) + "\"\\s*:\\s*(true|false)", Pattern.CASE_INSENSITIVE));
+    }
+
     public static double extractDoubleField(String json, String key, double fallback) {
-        Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)");
-        Matcher m = p.matcher(json);
+        Matcher m = numericField(key).matcher(json);
         if (m.find()) {
             try {
                 return Double.parseDouble(m.group(1));
@@ -193,8 +208,7 @@ public final class JsonFields {
     }
 
     public static boolean extractBooleanField(String json, String key, boolean fallback) {
-        Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*(true|false)", Pattern.CASE_INSENSITIVE);
-        Matcher m = p.matcher(json);
+        Matcher m = booleanField(key).matcher(json);
         if (m.find()) {
             return "true".equalsIgnoreCase(m.group(1));
         }
@@ -202,18 +216,17 @@ public final class JsonFields {
     }
 
     public static boolean hasBooleanField(String json, String key) {
-        Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*(true|false)", Pattern.CASE_INSENSITIVE);
-        return p.matcher(json).find();
+        return booleanField(key).matcher(json).find();
     }
 
     public static boolean hasNumericField(String json, String key) {
-        Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)");
-        return p.matcher(json).find();
+        return numericField(key).matcher(json).find();
     }
 
     public static int[] extractIntArrayField(String json, String key, int maxItems) {
         if (json == null || key == null || key.isBlank() || maxItems <= 0) return null;
-        Pattern p = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\\[(.*?)\\]", Pattern.DOTALL);
+        Pattern p = ARRAY_FIELDS.computeIfAbsent(key, k ->
+                Pattern.compile("\"" + Pattern.quote(k) + "\"\\s*:\\s*\\[(.*?)\\]", Pattern.DOTALL));
         Matcher m = p.matcher(json);
         if (!m.find()) return null;
         String body = m.group(1);

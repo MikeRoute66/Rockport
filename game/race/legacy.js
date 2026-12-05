@@ -14,7 +14,7 @@ import { dragStripTrackIndex, formatDragSplit, updateDragSplits } from "./timing
 import { StockTrackLayer } from "./tracks/stock-layer.js";
 import { StockSurfacePixels } from "./tracks/stock-surface.js";
 import { FixedStepClock } from "../physics/fixed-step-clock.js";
-import { PhysicsConnection } from "../physics/connection.js?v=race-controls-2";
+import { PhysicsConnection } from "../physics/connection.js?v=steering-3";
 import { localRaceApi } from "./local-api.js";
 
 const lightweightRaceGraphics = new URLSearchParams(window.location.search).get("lite") !== "0";
@@ -7419,7 +7419,9 @@ async function i(e, t, n = !1) {
         __pistonWs.ws = t, __pistonWs.connected = !1, t.onopen = function () {
             __pistonWs.connected = !0, __pistonWs.pausedShutdown = !1, __pistonWs.lastState = null, __pistonResetBoostDebug(-1);
             const t = __pistonCarNameForInit(e);
-            __pistonWs.lastCar = t, __pistonSend(__pistonInitPayload(e, t))
+            __pistonWs.lastCar = t;
+            __pistonSend(__pistonInitPayload(e, t));
+            __pistonWs.needsRaceInit = false;
           },
           t.onmessage = function (e) {
             try {
@@ -7490,6 +7492,7 @@ async function i(e, t, n = !1) {
       const n = __pistonWs.lastState;
       if (!(__pistonWs.connected && n)) return !1;
       if (Number.isFinite(n.init_seq) && (n.init_seq | 0) !== (__pistonWs.initSeq | 0)) return !1;
+      e.wheelAngle = Number.isFinite(n.steer_wheel_rad) ? n.steer_wheel_rad : 0;
       Number.isFinite(n.x) && (e.x = n.x), Number.isFinite(n.y) && (e.y = n.y), Number.isFinite(n.heading) && (e.dir = n.heading), Number.isFinite(n.speed_mps) && (e.v = n.speed_mps, e.__pistonSpeedMps = n.speed_mps), e.vlat = 0, Number.isFinite(n.yaw_rate) && (e.turnv = n.yaw_rate), Number.isFinite(n.rpm) && (e.__pistonRpm = n.rpm, e.__physicsConnected = !0);
       const motorStatesHud = Array.isArray(n.motor_states) ? n.motor_states : [];
       let rpmSumHud = 0,

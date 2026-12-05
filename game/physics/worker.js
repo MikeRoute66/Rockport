@@ -1,6 +1,6 @@
 import { FixedStepClock } from "./fixed-step-clock.js";
 import { getModel } from "../storage/models.js";
-import { addCarData, start, send, tick } from "./engine.js";
+import { addCarData, start, send, tick } from "./engine.js?v=steering-3";
 
 let hidden = false;
 let initialized = false;
