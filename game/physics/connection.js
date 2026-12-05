@@ -5,7 +5,8 @@ export class PhysicsConnection extends EventTarget {
   #replay = new ReplayRecorder();
   #pendingControls = null;
   #controlsInFlight = false;
-  #worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+  #supportsRaceControls = false;
+  #worker = new Worker(new URL("./worker.js?v=race-controls-2", import.meta.url), { type: "module" });
   #visibility = () => this.#worker.postMessage({ type: "visibility", hidden: document.hidden });
 
   constructor() {
@@ -13,6 +14,7 @@ export class PhysicsConnection extends EventTarget {
     document.addEventListener("visibilitychange", this.#visibility);
     this.#worker.onmessage = ({ data }) => {
       if (data.type === "ready" && this.readyState === 0) {
+        this.#supportsRaceControls = data.raceControls === true;
         this.readyState = 1;
         this.#visibility();
         this.onopen?.();
@@ -47,6 +49,11 @@ export class PhysicsConnection extends EventTarget {
 
   sendRaceControls(controls) {
     if (this.readyState !== 1) return;
+    if (!this.#supportsRaceControls) {
+      // A browser may still have the previous worker cached during a Pages update.
+      this.send(JSON.stringify(controls));
+      return;
+    }
     // Replace unsent snapshots so catch-up work cannot queue old accelerator or steering values.
     this.#pendingControls = controls;
     this.#flushControls();

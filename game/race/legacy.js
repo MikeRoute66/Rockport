@@ -14,7 +14,7 @@ import { dragStripTrackIndex, formatDragSplit, updateDragSplits } from "./timing
 import { StockTrackLayer } from "./tracks/stock-layer.js";
 import { StockSurfacePixels } from "./tracks/stock-surface.js";
 import { FixedStepClock } from "../physics/fixed-step-clock.js";
-import { PhysicsConnection } from "../physics/connection.js";
+import { PhysicsConnection } from "../physics/connection.js?v=race-controls-2";
 import { localRaceApi } from "./local-api.js";
 
 const lightweightRaceGraphics = new URLSearchParams(window.location.search).get("lite") !== "0";
@@ -7356,9 +7356,10 @@ async function i(e, t, n = !1) {
 
     function __pistonSendRaceControls(state) {
       if (state.pause || state.activeModel === m || !__pistonWs.connected) return;
-      __pistonWs.ws?.sendRaceControls(keyboardControls.inputPayload(
-        state, __pistonWs.lastState, __pistonSampleTireGrip(state)
-      ));
+      const controls = keyboardControls.inputPayload(state, __pistonWs.lastState, __pistonSampleTireGrip(state));
+      const connection = __pistonWs.ws;
+      if (typeof connection?.sendRaceControls === "function") connection.sendRaceControls(controls);
+      else __pistonSend(controls);
     }
 
     function __pistonSetControlKey(state, key, pressed) {

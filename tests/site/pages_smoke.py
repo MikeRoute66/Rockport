@@ -132,9 +132,9 @@ def check_site(url, channel):
           };
           const connection = new PhysicsConnection();
           try {
-            const receive = type => worker.onmessage({data: {type}});
+            const receive = (type, extra) => worker.onmessage({data: {type, ...extra}});
             const outstanding = () => sent.filter(message => message.type === 'race-controls');
-            receive('ready');
+            receive('ready', {raceControls: true});
             connection.sendRaceControls({type: 'input', steer: 1});
             connection.sendRaceControls({type: 'input', steer: -1});
             connection.sendRaceControls({type: 'input', steer: 0});
@@ -144,7 +144,17 @@ def check_site(url, channel):
             connection.sendRaceControls({type: 'input', steer: 1});
             connection.send(JSON.stringify({type: 'reset'}));
             receive('controls-applied');
-            return outstanding().length === 2 && JSON.parse(sent.at(-1).json).type === 'reset';
+            if (outstanding().length !== 2 || JSON.parse(sent.at(-1).json).type !== 'reset') return false;
+
+            const cachedWorkerConnection = new PhysicsConnection();
+            try {
+              receive('ready');
+              cachedWorkerConnection.sendRaceControls({type: 'input', throttle: 1});
+              const last = sent.at(-1);
+              return last.type === 'input' && JSON.parse(last.json).throttle === 1;
+            } finally {
+              cachedWorkerConnection.close();
+            }
           } finally {
             connection.close();
             window.Worker = realWorker;

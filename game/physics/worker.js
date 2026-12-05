@@ -79,7 +79,7 @@ try {
   if (!response.ok) throw new Error("Car presets failed to load.");
   addCarData("car_presets.json", await response.text());
   start();
-  self.postMessage({ type: "ready" });
+  self.postMessage({ type: "ready", raceControls: true });
 } catch (error) {
   fail(error);
 }
