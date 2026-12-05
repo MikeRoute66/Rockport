@@ -120,6 +120,36 @@ def check_site(url, channel):
           }
         }""", url)
         assert elapsed >= 0.9, f"Physics only advanced {elapsed:.3f} s with delayed worker timers"
+        assert page.evaluate("""async base => {
+          const {PhysicsConnection} = await import(new URL('game/physics/connection.js', base));
+          const realWorker = window.Worker;
+          const sent = [];
+          let worker;
+          window.Worker = class {
+            constructor() { worker = this; }
+            postMessage(data) { sent.push(data); }
+            terminate() {}
+          };
+          const connection = new PhysicsConnection();
+          try {
+            const receive = type => worker.onmessage({data: {type}});
+            const outstanding = () => sent.filter(message => message.type === 'race-controls');
+            receive('ready');
+            connection.sendRaceControls({type: 'input', steer: 1});
+            connection.sendRaceControls({type: 'input', steer: -1});
+            connection.sendRaceControls({type: 'input', steer: 0});
+            if (outstanding().length !== 1) return false;
+            receive('controls-applied');
+            if (outstanding().length !== 2 || JSON.parse(outstanding()[1].json).steer !== 0) return false;
+            connection.sendRaceControls({type: 'input', steer: 1});
+            connection.send(JSON.stringify({type: 'reset'}));
+            receive('controls-applied');
+            return outstanding().length === 2 && JSON.parse(sent.at(-1).json).type === 'reset';
+          } finally {
+            connection.close();
+            window.Worker = realWorker;
+          }
+        }""", url)
         browser.close()
     assert not external_requests, external_requests
     assert not failed_responses, failed_responses

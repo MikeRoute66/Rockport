@@ -22,10 +22,11 @@ export class KeyboardControls {
 
   setKey(key, pressed) {
     const name = keyNames.get(key);
-    if (!name) return;
+    if (!name || this.#keys[name] === pressed) return false;
     this.#keys[name] = pressed;
     if (pressed && name === "left") this.#keys.right = false;
     if (pressed && name === "right") this.#keys.left = false;
+    return true;
   }
 
   sync(state, telemetry) {

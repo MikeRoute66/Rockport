@@ -16,7 +16,8 @@ self.onmessage = ({ data }) => {
     if (initialized && !hidden) restartClock();
     return;
   }
-  if (data.type !== "input") return;
+  const raceControls = data.type === "race-controls";
+  if (!raceControls && data.type !== "input") return;
   commands = commands.then(async () => {
     const command = JSON.parse(data.json);
     const beginsSession = command.type === "init" || command.type === "dyno_init";
@@ -27,7 +28,8 @@ self.onmessage = ({ data }) => {
         addCarData("custom_models/" + model.model_id + ".json", JSON.stringify(model));
       }
     }
-    send(JSON.stringify(command));
+    send(beginsSession ? JSON.stringify(command) : data.json);
+    if (raceControls) self.postMessage({ type: "controls-applied" });
     if (beginsSession || command.type === "reset") {
       initialized = true;
       if (!hidden) restartClock();
@@ -53,9 +55,12 @@ function runTicks() {
   if (hidden || !initialized) return;
   clearTimeout(timer);
   try {
-    const steps = clock.take(performance.now(), 6);
-    for (let i = 0; i < steps; i++) {
+    const started = performance.now();
+    // Yield between slow physics steps so input messages can get a turn during catch-up.
+    for (let i = 0; i < 6; i++) {
+      if (clock.take(started, 1) === 0) break;
       self.postMessage({ type: "state", json: tick() });
+      if (performance.now() - started >= 8) break;
     }
     scheduleTick();
   } catch (error) {

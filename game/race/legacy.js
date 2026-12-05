@@ -7354,8 +7354,22 @@ async function i(e, t, n = !1) {
     }
     const keyboardControls = new KeyboardControls();
 
+    function __pistonSendRaceControls(state) {
+      if (state.pause || state.activeModel === m || !__pistonWs.connected) return;
+      __pistonWs.ws?.sendRaceControls(keyboardControls.inputPayload(
+        state, __pistonWs.lastState, __pistonSampleTireGrip(state)
+      ));
+    }
+
+    function __pistonSetControlKey(state, key, pressed) {
+      if (!keyboardControls.setKey(key, pressed)) return;
+      keyboardControls.sync(state, __pistonWs.lastState);
+      __pistonSendRaceControls(state);
+    }
+
     function __pistonReleaseControlKeys(state) {
       keyboardControls.release(state, __pistonWs.lastState);
+      __pistonSendRaceControls(state);
     }
 
     function __pistonReloadRace(e, t) {
@@ -7472,8 +7486,6 @@ async function i(e, t, n = !1) {
       __pistonEnsure(e);
       const t = __pistonCarNameForInit(e);
       __pistonWs.connected && (t !== __pistonWs.lastCar || __pistonWs.needsRaceInit) && (__pistonWs.lastCar = t, __pistonWs.lastState = null, __pistonSend(__pistonInitPayload(e, t)), __pistonWs.needsRaceInit = !1);
-      const input = keyboardControls.inputPayload(e, __pistonWs.lastState, __pistonSampleTireGrip(e));
-      if (__pistonWs.connected) __pistonSend(input);
       const n = __pistonWs.lastState;
       if (!(__pistonWs.connected && n)) return !1;
       if (Number.isFinite(n.init_seq) && (n.init_seq | 0) !== (__pistonWs.initSeq | 0)) return !1;
@@ -7705,6 +7717,7 @@ async function i(e, t, n = !1) {
         if (!document.hidden) {
           const steps = clock.take(now, 12);
           for (let i = 0; i < steps; i++) update();
+          if (steps) __pistonSendRaceControls(e);
           if (needsDraw && now + 0.5 >= nextDraw) {
             const period = 1000 / Math.max(1, e.fps);
             nextDraw = nextDraw ? Math.max(now, nextDraw + period) : now + period;
@@ -8574,7 +8587,7 @@ async function i(e, t, n = !1) {
         }(e, n), t()(document).on("keydown", (function (t) {
           const n0 = 1 === t.key.length ? t.key.toLowerCase() : t.key;
           ("ArrowUp" == n0 || "ArrowDown" == n0 || "ArrowLeft" == n0 || "ArrowRight" == n0 || " " == n0 || "Shift" == n0 || "t" == n0 || "b" == n0 || "g" == n0 || "x" == n0 || "z" == n0 || "0" == n0 || "." == n0 || "," == n0 || ">" == n0 || "<" == n0) && t.preventDefault(),
-            keyboardControls.setKey(n0, true), keyboardControls.sync(e, __pistonWs.lastState)
+            __pistonSetControlKey(e, n0, true)
         })), t()(document).on("keyup", (function (t) {
           const r0 = 1 === t.key.length ? t.key.toLowerCase() : t.key;
           "p" == r0 && !(document.getElementById("main-menu") && "none" !== document
@@ -8596,11 +8609,11 @@ async function i(e, t, n = !1) {
             }), Q(e, 1, J(e))), "z" == r0 && (__pistonSend({
               type: "shift",
               dir: -1
-            }), Q(e, -1, J(e))), "Shift" == r0 && __pistonReloadRace(e, n), keyboardControls.setKey(r0, false), keyboardControls.sync(e, __pistonWs.lastState)
+            }), Q(e, -1, J(e))), "Shift" == r0 && __pistonReloadRace(e, n), __pistonSetControlKey(e, r0, false)
         })), t()(window).on("blur", (function () {
           __pistonReleaseControlKeys(e)
         })), t()(window).on("keyup", (function (t) {
-          keyboardControls.setKey(t.key, false), keyboardControls.sync(e, __pistonWs.lastState)
+          __pistonSetControlKey(e, t.key, false)
         })), t()(document).on("visibilitychange", (function () {
           document.hidden && __pistonReleaseControlKeys(e)
         })), t()("#resume-button").on("click", (function () {
