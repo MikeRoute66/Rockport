@@ -66,6 +66,7 @@ def check_site(url, channel):
         page.keyboard.down("ArrowUp")
         try:
             page.wait_for_function("lastRaceState?.speed_mps > 0.5", timeout=20000)
+            page.locator(".stock-track-layer canvas").first.wait_for(state="visible")
         finally:
             page.keyboard.up("ArrowUp")
         page.evaluate('document.fonts.load(\'16px "Press Start 2P"\')')

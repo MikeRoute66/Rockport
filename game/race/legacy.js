@@ -11,6 +11,7 @@ import { ensureMaskLoaded, isMaskDrivable } from "./track_geometry/mask.js";
 import { touchesBoundary } from "./track_geometry/boundaries.js";
 import { crossedFinishLine, resetCheckpoints, updateCheckpoints } from "./track_geometry/checkpoints.js";
 import { dragStripTrackIndex, formatDragSplit, updateDragSplits } from "./timing/drag-splits.js";
+import { StockTrackLayer } from "./tracks/stock-layer.js";
 import { StockSurfacePixels } from "./tracks/stock-surface.js";
 import { FixedStepClock } from "../physics/fixed-step-clock.js";
 import { PhysicsConnection } from "../physics/connection.js";
@@ -5160,6 +5161,7 @@ async function i(e, t, n = !1) {
       b = v.height,
       x = v.getContext("2d");
 
+    const stockTrackLayer = lightweightRaceGraphics ? new StockTrackLayer(v) : null;
     const __BASE_TRACK_COUNT = u.length;
 
     function __reloadCustomTracksCatalog() {
@@ -5334,14 +5336,20 @@ async function i(e, t, n = !1) {
 
     function H(e, t = !1) {
       ! function (e) {
-        x.fillStyle = "#818286", x.fillRect(0, 0, y, b), x.fillStyle = "#000000", e.tiledTrack
-          .loaded && e.tiledTrack.draw(e, x)
-      }(e), async function (e) {
+        if (stockTrackLayer?.draw(e.tiledTrack, k(e.x), w(e.y), y, b)) {
+          x.clearRect(0, 0, y, b);
+        } else {
+          x.fillStyle = "#818286";
+          x.fillRect(0, 0, y, b);
+          if (e.tiledTrack.loaded) e.tiledTrack.draw(e, x);
+        }
+        x.fillStyle = "#000000";
+      }(e), function (e) {
+          if (lightweightRaceGraphics || !(e.showMiniMap && e.activeModel != m)) return;
           const t = .03,
             n = u[e.activeTrack] || {},
             r = !!(n.customTrack && n.customGeometry);
           if (!r && n.file) q[e.activeTrack] || (q[e.activeTrack] = new Image, q[e.activeTrack].src = n.file);
-          if (lightweightRaceGraphics || !(e.showMiniMap && e.activeModel != m)) return;
           if (A.fillStyle = "#818286", A.fillRect(0, 0, 150, 90), r) {
             const n = e.activeTrack,
               r0 = u[n] && u[n].customGeometry ? u[n].customGeometry : {},
