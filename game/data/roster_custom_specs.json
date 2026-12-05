@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "purpose": "Explicit custom-spec assumptions for roster cars not directly represented by dedicated Piston_Sim real-world sheets.",
+  "units": "SI",
+  "notes": [
+    "These mappings are assumption-backed placeholders until full per-car research sheets are completed.",
+    "They satisfy explicit custom-spec definition for non-directly-represented roster entries.",
+    "Engine and vehicle kinds below mirror runtime mappings in PhysicsVehicleFactory."
+  ],
+  "cars": [
+    {
+      "displayName": "Ferrari F1",
+      "engineKind": "FORD_COYOTE_V8",
+      "vehicleKind": "PERFORMANCE_RWD",
+      "assumptions": {
+        "displacementL": 5.0,
+        "cylinders": 8,
+        "aspiration": "NATURALLY_ASPIRATED",
+        "redlineRpm": 7500,
+        "gearRatios": "from VehicleSpecSheets.PERFORMANCE_RWD",
+        "finalDrive": "from VehicleSpecSheets.PERFORMANCE_RWD",
+        "massAeroTireModel": "from VehicleSpecSheets.PERFORMANCE_RWD"
+      }
+    },
+    {
+      "displayName": "Red Bull x2010",
+      "engineKind": "FORD_COYOTE_V8",
+      "vehicleKind": "AWD_SUPERCAR",
+      "assumptions": {
+        "displacementL": 5.0,
+        "cylinders": 8,
+        "aspiration": "NATURALLY_ASPIRATED",
+        "redlineRpm": 7500,
+        "gearRatios": "from VehicleSpecSheets.AWD_SUPERCAR",
+        "finalDrive": "from VehicleSpecSheets.AWD_SUPERCAR",
+        "massAeroTireModel": "from VehicleSpecSheets.AWD_SUPERCAR"
+      }
+    },
+    {
+      "displayName": "Lamborghini Huracan",
+      "engineKind": "LAMBORGHINI_HURACAN_V10",
+      "vehicleKind": "LAMBORGHINI_HURACAN",
+      "assumptions": {
+        "displacementL": 5.2,
+        "cylinders": 10,
+        "aspiration": "NATURALLY_ASPIRATED",
+        "redlineRpm": 8500,
+        "gearRatios": "from VehicleSpecSheets.LAMBORGHINI_HURACAN",
+        "finalDrive": "from VehicleSpecSheets.LAMBORGHINI_HURACAN",
+        "massAeroTireModel": "from VehicleSpecSheets.LAMBORGHINI_HURACAN",
+        "notes": "Runtime now uses a dedicated Huracan V10 engine kind."
+      }
+    },
+    {
+      "displayName": "BMW 7-series",
+      "engineKind": "FORD_COYOTE_V8",
+      "vehicleKind": "AVERAGE_SEDAN",
+      "assumptions": {
+        "displacementL": 5.0,
+        "cylinders": 8,
+        "aspiration": "NATURALLY_ASPIRATED",
+        "redlineRpm": 7500,
+        "gearRatios": "from VehicleSpecSheets.AVERAGE_SEDAN",
+        "finalDrive": "from VehicleSpecSheets.AVERAGE_SEDAN",
+        "massAeroTireModel": "from VehicleSpecSheets.AVERAGE_SEDAN"
+      }
+    },
+    {
+      "displayName": "Porsche 919",
+      "engineKind": "VW_20T",
+      "vehicleKind": "AWD_SUPERCAR",
+      "assumptions": {
+        "displacementL": 2.0,
+        "cylinders": 4,
+        "aspiration": "LOW_BOOST_TURBO",
+        "redlineRpm": 6500,
+        "gearRatios": "from VehicleSpecSheets.AWD_SUPERCAR",
+        "finalDrive": "from VehicleSpecSheets.AWD_SUPERCAR",
+        "massAeroTireModel": "from VehicleSpecSheets.AWD_SUPERCAR"
+      }
+    },
+    {
+      "displayName": "Aston Martin Vantage GTE",
+      "engineKind": "GM_LT1_V8",
+      "vehicleKind": "PERFORMANCE_RWD",
+      "assumptions": {
+        "displacementL": 6.16,
+        "cylinders": 8,
+        "aspiration": "NATURALLY_ASPIRATED",
+        "redlineRpm": 6600,
+        "gearRatios": "from VehicleSpecSheets.PERFORMANCE_RWD",
+        "finalDrive": "from VehicleSpecSheets.PERFORMANCE_RWD",
+        "massAeroTireModel": "from VehicleSpecSheets.PERFORMANCE_RWD"
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+import { FixedStepClock } from "./fixed-step-clock.js";
+import { getModel } from "../storage/models.js";
+import { addCarData, start, send, tick } from "./engine.js";
+
+let hidden = false;
+let initialized = false;
+let timer;
+const clock = new FixedStepClock(60);
+let commands = Promise.resolve();
+
+self.onmessage = ({ data }) => {
+  if (data.type === "visibility") {
+    if (hidden === data.hidden) return;
+    hidden = data.hidden;
+    clearTimeout(timer);
+    if (initialized && !hidden) restartClock();
+    return;
+  }
+  if (data.type !== "input") return;
+  commands = commands.then(async () => {
+    const command = JSON.parse(data.json);
+    const beginsSession = command.type === "init" || command.type === "dyno_init";
+    if (beginsSession && command.custom_model_id) {
+      const model = await getModel(command.custom_model_id);
+      if (model) {
+        command.custom_model_id = model.model_id;
+        addCarData("custom_models/" + model.model_id + ".json", JSON.stringify(model));
+      }
+    }
+    send(JSON.stringify(command));
+    if (beginsSession || command.type === "reset") {
+      initialized = true;
+      if (!hidden) restartClock();
+    }
+  }).catch(fail);
+};
+
+function restartClock() {
+  clearTimeout(timer);
+  clock.reset(performance.now());
+  scheduleTick();
+}
+
+function scheduleTick() {
+  // Round up to avoid an early callback when the browser truncates fractional delays.
+  timer = setTimeout(runTicks, Math.ceil(clock.delay(performance.now())));
+}
+
+function runTicks() {
+  if (hidden || !initialized) return;
+  try {
+    const steps = clock.take(performance.now(), 6);
+    for (let i = 0; i < steps; i++) {
+      self.postMessage({ type: "state", json: tick() });
+    }
+    scheduleTick();
+  } catch (error) {
+    fail(error);
+  }
+}
+
+function fail(error) {
+  initialized = false;
+  clearTimeout(timer);
+  self.postMessage({ type: "error", message: error?.stack || String(error) });
+}
+
+try {
+  const response = await fetch(new URL("../data/car_presets.json", import.meta.url));
+  if (!response.ok) throw new Error("Car presets failed to load.");
+  addCarData("car_presets.json", await response.text());
+  start();
+  self.postMessage({ type: "ready" });
+} catch (error) {
+  fail(error);
+}

@@ -1,0 +1,6 @@
+body { margin: 0; font: 1rem system-ui, sans-serif; background: #101720; color: #edf3f9; }
+main { max-width: 42rem; margin: 4rem auto; padding: 1.5rem; }
+a { color: #a9d6ff; }
+label { display: grid; gap: .5rem; margin: 1rem 0; }
+button, select, input { font: inherit; }
+output { display: block; font-variant-numeric: tabular-nums; }

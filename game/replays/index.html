@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rockport Replays</title>
+  <link rel="stylesheet" href="replays.css">
+  <script type="module" src="viewer.js"></script>
+</head>
+<body>
+  <main>
+    <a href="../race/">Back to Rockport</a>
+    <h1>Replays</h1>
+    <label>Saved personal best <select id="saved"><option value="">Select a replay</option></select></label>
+    <label>Import replay <input id="import" type="file" accept=".jsonl,.ndjson"></label>
+    <p id="status" role="status">Select a saved lap or import a replay file.</p>
+    <section id="controls" hidden>
+      <button id="play" type="button">Play</button>
+      <button id="download" type="button">Download replay</button>
+      <label>Timeline <input id="timeline" type="range" min="0" value="0"></label>
+      <output id="telemetry"></output>
+    </section>
+  </main>
+</body>
+</html>

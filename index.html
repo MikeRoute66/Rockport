@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rockport</title>
+</head>
+<body>
+  <main id="local-instructions" hidden>
+    <h1>Launch Rockport</h1>
+    <p>In File Explorer, open the Rockport project folder and double-click <strong>Launch Rockport.cmd</strong>.</p>
+    <p>Keep the launcher window open while you play.</p>
+  </main>
+  <p id="web-link" hidden><a href="game/race/">Open Rockport</a></p>
+  <script>
+    if (location.protocol === "file:") {
+      document.getElementById("local-instructions").hidden = false;
+    } else {
+      document.getElementById("web-link").hidden = false;
+      location.replace(new URL("game/race/", location.href));
+    }
+  </script>
+  <noscript>Enable JavaScript to play Rockport.</noscript>
+</body>
+</html>

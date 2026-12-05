@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Car Sandbox Field Readme</title>
+  <style>
+    @import url("../assets/fonts/fonts.css");
+    :root { --bg:#000; --panel:#050505; --line:#552020; --text:#f5f5f5; --muted:#c0c0c0; --accent:#cc4b4b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 13px/1.65 "Courier New", ui-monospace, monospace;
+    }
+    main {
+      min-height: 100vh;
+      padding: 18px;
+      background:
+        repeating-linear-gradient(to bottom, rgba(255,255,255,0.035) 0, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 4px),
+        #000;
+    }
+    h1, h2 {
+      font-family: "Press Start 2P", "Courier New", monospace;
+      text-transform: uppercase;
+      line-height: 1.45;
+    }
+    h1 { margin: 0 0 8px; font-size: 18px; }
+    h2 { margin: 22px 0 8px; font-size: 13px; }
+    .muted { color: var(--muted); }
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 14px;
+      max-width: 980px;
+    }
+    code {
+      color: #ffd0d0;
+      overflow-wrap: anywhere;
+    }
+    ul { padding-left: 22px; }
+    li { margin: 4px 0; }
+    .flags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+      font-family: "Press Start 2P", "Courier New", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+    .flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      padding: 7px 9px;
+      background: #080808;
+    }
+    .flag input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent);
+    }
+    .on { border-color: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <h1 id="fieldTitle">Field Readme</h1>
+    <div class="muted" id="fieldPath"></div>
+    <div class="flags">
+      <label class="flag" id="costFlag"><input id="costBox" type="checkbox" disabled> cost</label>
+      <label class="flag" id="weightFlag"><input id="weightBox" type="checkbox" disabled> weight</label>
+    </div>
+    <h2>What This Field Is</h2>
+    <p id="fieldMeaning"></p>
+    <h2>What It Affects</h2>
+    <p id="fieldEffects"></p>
+    <h2>How To Use It</h2>
+    <p id="fieldUse"></p>
+  </div>
+</main>
+<script>
+  function titleCase(s) {
+    return String(s || "")
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/[_-]+/g, " ")
+      .replace(/\b\w/g, (m) => m.toUpperCase());
+  }
+  function sectionName(path) {
+    const p = String(path || "");
+    if (p.startsWith("engine.powerUnits.")) return "one power unit in a multi-motor powertrain";
+    if (p.startsWith("engine.") || p.startsWith("transmissionDriveline.")) return "the powertrain";
+    if (p.startsWith("chassisGeometry.")) return "the chassis and vehicle package";
+    if (p.startsWith("tiresWheels.")) return "the tire and wheel package";
+    if (p.startsWith("simulationExtended.suspensionKinematics.")) return "the suspension geometry";
+    if (p.startsWith("simulationExtended.steeringModel.")) return "the steering model";
+    if (p.startsWith("simulationExtended.tireModel.")) return "the tire simulation model";
+    if (p.startsWith("brakes.")) return "the brake system";
+    if (p.startsWith("aero.")) return "the aerodynamic model";
+    if (p.startsWith("bodyMaterials.")) return "the body material model";
+    return "the car specification";
+  }
+  const FIELD_READMES = {
+    "engine.builderUiMode": {
+      meaning: "Switches the powertrain editor between the normal single-powertrain layout and the multi-motor layout. It does not describe a physical part by itself; it changes how many power unit slots the editor exposes.",
+      effects: "This mainly affects which fields are visible. In multi-motor mode, each motor can have its own type, position, output, RPM range, induction, materials, and driveline settings. That can indirectly change mass, cost, packaging, traction, and handling once those motor fields are filled in.",
+      use: "Use standard mode for a normal one-engine car. Use multi-motor only when the car really has separate front/rear engines, hybrid motors, hub motors, or other independent power units."
+    },
+    "engine.powerUnitCount": {
+      meaning: "Sets how many independent power units the car has in multi-motor mode.",
+      effects: "Adding power units creates more motor fields and can increase total power, drivetrain mass, drivetrain cost, and packaging complexity. It also lets torque be split across different axles or locations.",
+      use: "Use 1 for ordinary cars, 2 for front/rear dual-motor EVs or hybrid layouts, and higher counts only for unusual prototypes. Do not use extra slots unless each one represents a real engine or motor."
+    },
+    "engine.motorType": {
+      meaning: "Chooses the main kind of power source: piston, rotary, electric, or steam.",
+      effects: "This changes which calculations and fields apply. Piston and rotary engines use displacement, RPM, fuel, induction, and engine-material estimates. Electric motors use battery, voltage, motor dimensions, and efficiency. Steam uses boiler and water inventory fields.",
+      use: "Pick the architecture first, before tuning detailed numbers. Changing it later can hide or reveal many other fields."
+    },
+    "engine.configuration.layout": {
+      meaning: "Describes the piston-engine cylinder arrangement, such as inline, V, flat, boxer, or W.",
+      effects: "Layout affects packaging assumptions, believable cylinder counts, engine width/height, and the kind of car the powertrain fits. It can also influence derived geometry and inertia estimates.",
+      use: "Use inline layouts for narrow engines, V/W layouts for compact length with more cylinders, and flat/boxer layouts for lower center of gravity but greater width."
+    },
+    "engine.configuration.cylinders": {
+      meaning: "Sets the cylinder count for piston engines, or the expansion cylinder count for steam-style entries.",
+      effects: "Cylinder count changes displacement distribution, engine character, friction assumptions, sound expectations, and cost/mass estimates tied to engine complexity.",
+      use: "Use realistic counts: 3-4 for economy/small cars, 6 for balanced performance, 8 for muscle/GT, 10-12 for exotics, and more only for specialty builds."
+    },
+    "engine.configuration.rotorCount": {
+      meaning: "Sets the number of rotors in a rotary engine.",
+      effects: "More rotors increase power potential, engine size, fuel demand, heat load, cost, and mass. Rotor count also changes what RPM and displacement values feel believable.",
+      use: "Use 2 for most rotary sports cars, 3 for high-performance builds, and 4 only for extreme or racing-style cars."
+    },
+    "engine.configuration.perCylinderDisplacementCc": {
+      meaning: "Sets the displacement assigned to each cylinder or rotor-equivalent chamber.",
+      effects: "This is one of the core size inputs for combustion engines. It affects total displacement, torque potential, engine mass, fuel demand, and how believable the power target is.",
+      use: "Small modern cylinders are often around 350-550 cc. Large performance or older engines may use 600-900 cc per cylinder. Extreme values should be matched with suitable RPM and torque."
+    },
+    "engine.displacementL": {
+      meaning: "Sets total engine displacement in liters when the editor exposes displacement directly.",
+      effects: "Displacement changes torque potential, engine mass, fuel demand, sound character, and how realistic the selected power target is.",
+      use: "Use small values for economy or lightweight engines, moderate values for ordinary performance cars, and large values for muscle, truck, luxury, or specialty builds."
+    },
+    "engine.compressionRatio": {
+      meaning: "Sets how much the air/fuel charge is compressed before combustion.",
+      effects: "Higher compression can support better response and efficiency, but requires suitable fuel and makes high boost less believable. It can influence validation and powertrain realism more than direct mass.",
+      use: "Use about 8-10 for boosted street engines, 10-12.5 for naturally aspirated performance engines, and higher only for race fuel or special cases."
+    },
+    "engine.powerTorque.peakPowerKw": {
+      meaning: "Sets the engine's peak power target. The editor displays it as horsepower even though the internal path name uses kW.",
+      effects: "Power strongly affects acceleration and top-speed potential. It also changes whether supporting parts, tires, brakes, cooling, and chassis choices are believable.",
+      use: "Pick power that matches the car's purpose and mass. A lightweight street car may be quick with 200-400 hp, while hypercars and prototypes can justify much more."
+    },
+    "engine.powerTorque.peakTorqueNm": {
+      meaning: "Sets the maximum torque the engine produces.",
+      effects: "Torque shapes launch force, midrange pull, driveline stress, traction demand, and gear-ratio feel. Very high torque can overwhelm tires or make gearing unrealistic.",
+      use: "Match torque to engine size and boost. Big-displacement, diesel, turbo, and electric setups can justify high torque; small high-RPM engines usually use less."
+    },
+    "engine.powerTorque.peakPowerRpm": {
+      meaning: "Sets the RPM where peak power occurs.",
+      effects: "This controls the engine's character. High peak-power RPM favors revvy gearing and racing feel; low peak-power RPM favors broad street drivability and fewer shifts.",
+      use: "Use lower values for diesel/large turbo/steam-like powerplants, mid values for normal street engines, and high values for race or motorcycle-like engines."
+    },
+    "engine.powerTorque.peakTorqueRpmStart": {
+      meaning: "Sets where the strong torque band begins.",
+      effects: "Lower values make the car pull earlier out of corners and feel easier to drive. Higher values make the car feel peaky and more dependent on gearing.",
+      use: "For turbo street cars, set this near the boost threshold. For naturally aspirated engines, use a range that matches displacement and cam aggressiveness."
+    },
+    "engine.powerTorque.peakTorqueRpmEnd": {
+      meaning: "Sets where the strong torque band ends.",
+      effects: "A wider torque band makes the car more forgiving. A narrow band makes gear choice and shift timing more important.",
+      use: "Set this below or near peak-power RPM for most engines. Avoid ending the torque band far above redline."
+    },
+    "engine.idleRpm": {
+      meaning: "Sets the engine speed when the throttle is closed and the car is not being driven hard.",
+      effects: "Idle RPM mostly affects realism, sound, and engine character. It usually has little direct mass or cost effect.",
+      use: "Use 600-900 for normal street engines, 900-1400 for aggressive cams or racing engines, and higher only for very specialized builds."
+    },
+    "engine.redlineRpm": {
+      meaning: "Sets the intended maximum operating RPM before the engine should be shifted.",
+      effects: "Redline affects gearing, acceleration feel, sound, and whether the power curve makes sense. High redline can support high horsepower from smaller displacement but should imply stronger, costlier internals.",
+      use: "Use 6000-7500 for many street engines, 8000-9500 for performance/race piston engines, higher for some rotary or motorcycle-like builds."
+    },
+    "engine.limiterRpm": {
+      meaning: "Sets the hard RPM limit above redline.",
+      effects: "The limiter defines the last safe boundary before the engine stops gaining RPM. It affects shift forgiveness and top speed in each gear.",
+      use: "Set it slightly above redline, usually 100-500 RPM higher. Do not set it far above redline unless the engine is meant to overrev."
+    },
+    "engine.induction.type": {
+      meaning: "Chooses naturally aspirated, turbocharged, or supercharged induction.",
+      effects: "Induction type changes which boost hardware fields appear and strongly affects torque curve, throttle response, engine cost, engine mass, and heat complexity.",
+      use: "Use NA for simplicity and response, turbo for high power from smaller displacement, and supercharger for instant boost with more parasitic loss."
+    },
+    "engine.induction.turboCount": {
+      meaning: "Sets how many turbochargers are installed.",
+      effects: "More turbos can improve packaging or response for multi-bank engines, but adds hardware mass, cost, exhaust complexity, and tuning complexity.",
+      use: "Use 1 for many inline engines, 2 for V engines or high-output builds, and more only for unusual racing or showpiece designs."
+    },
+    "engine.induction.boostTargetBarGauge": {
+      meaning: "Sets the requested boost pressure above atmospheric pressure. The UI label may show this as psi depending on the row.",
+      effects: "More boost raises power and torque potential, but increases heat, traction demand, fuel requirement, engine stress, and supporting hardware needs.",
+      use: "Use mild boost for street reliability, moderate boost for performance builds, and extreme boost only with strong internals, cooling, fuel, and tires."
+    },
+    "engine.materials.primary": {
+      meaning: "Sets the fallback material for major engine structure when a more specific engine material is not supplied.",
+      effects: "Primary material can affect engine mass and cost through block-like structural assumptions. Specific fields such as block, head, crankshaft, or camshaft override it for their own parts.",
+      use: "Use this as the general engine-family material, then override individual parts when the build needs more precision."
+    },
+    "engine.materials.block": {
+      meaning: "Sets the engine block or main crankcase material.",
+      effects: "Block material is one of the largest contributors to combustion-engine mass and cost. It affects the structural portion of the engine and the plausibility of high power or high durability.",
+      use: "Use cast iron for heavy, cheap, strong older or diesel-style engines; aluminum for most modern light engines; exotic alloys only for expensive performance builds."
+    },
+    "engine.materials.head": {
+      meaning: "Sets the cylinder head material.",
+      effects: "Head material affects upper-engine mass, cooling behavior assumptions, manufacturing cost, and the realism of modern valve layouts.",
+      use: "Use aluminum for most modern engines, iron for older/basic engines, and specialty alloys only when heat or cost expectations justify them."
+    },
+    "engine.materials.pistons": {
+      meaning: "Sets piston material.",
+      effects: "Piston material affects reciprocating mass, engine mass estimate, heat tolerance, cost, and how believable high RPM, high compression, or boost is.",
+      use: "Use cast or hypereutectic aluminum for normal street engines and forged aluminum for high-output, high-RPM, or boosted builds."
+    },
+    "engine.materials.connectingRods": {
+      meaning: "Sets connecting rod material.",
+      effects: "Rod material affects reciprocating/rotating assembly mass, cost, strength margin, and high-RPM durability assumptions.",
+      use: "Use powdered metal or forged steel for most engines, billet/chromoly for high-output builds, and titanium only for expensive racing engines."
+    },
+    "engine.materials.crankshaft": {
+      meaning: "Sets crankshaft material.",
+      effects: "Crankshaft material affects rotating mass, engine mass estimate, cost, torque capacity, and durability under high cylinder pressure.",
+      use: "Use cast steel or iron for ordinary engines, forged steel for performance and heavy-duty engines, and billet steel for race or extreme torque builds."
+    },
+    "engine.materials.camshaft": {
+      meaning: "Sets camshaft material for piston or steam-style valvetrain hardware.",
+      effects: "Camshaft material affects the cam/valvetrain share of engine mass and cost. Stronger or more expensive steels make more sense with high RPM, aggressive valve control, or racing durability expectations.",
+      use: "Use cast or billet steel for ordinary engines, hardened/tool/chromoly steel for high-RPM or racing builds, and avoid lightweight exotic materials unless the whole valvetrain concept supports it."
+    },
+    "engine.materials.customNotes": {
+      meaning: "Stores free-form notes about engine material choices that the preset fields cannot express.",
+      effects: "This is documentation for the build. It does not directly change mass or cost unless a separate parsed material field or blend recipe uses the same material information.",
+      use: "Use it to explain unusual alloys, coatings, sleeves, treatments, or real-world references. Put actual cost/weight-driving choices in the material selector fields."
+    },
+    "transmissionDriveline.driveType": {
+      meaning: "Chooses which wheels receive engine torque: front, rear, or all-wheel drive.",
+      effects: "Drive type strongly affects launch traction, handling balance, driveline mass, driveline cost, and which differential or torque-split fields matter.",
+      use: "Use FWD for compact/economy layouts, RWD for sports and performance balance, and AWD for high-power traction or rally-style cars."
+    },
+    "transmissionDriveline.transmissionType": {
+      meaning: "Chooses the gearbox style, such as manual, automatic, DCT, CVT, or sequential.",
+      effects: "Transmission type affects shift behavior, shift speed, drivetrain character, realism, and cost assumptions. It can also change whether clutch behavior makes sense.",
+      use: "Use manual for driver involvement, automatic for road cars, DCT/sequential for performance, and CVT mostly for economy or special builds."
+    },
+    "transmissionDriveline.gearCount": {
+      meaning: "Sets how many forward gears the transmission has.",
+      effects: "More gears keep the engine closer to its ideal RPM range and can improve acceleration or cruising, but add complexity and cost.",
+      use: "Use 4-6 for older/simple cars, 6-8 for modern performance and road cars, and more only for modern automatics or special designs."
+    },
+    "transmissionDriveline.finalDriveRatio": {
+      meaning: "Sets the final multiplication after the gearbox before torque reaches the wheels.",
+      effects: "Higher values improve launch and acceleration but reduce speed per gear. Lower values help top speed and relaxed cruising but can make the car feel sluggish.",
+      use: "Use higher ratios for low-power or track acceleration builds, and lower ratios for high-power or top-speed builds."
+    },
+    "transmissionDriveline.gearRatios": {
+      meaning: "Sets one individual forward gear ratio inside the transmission.",
+      effects: "Each ratio changes wheel torque and speed range for that gear. Shorter gears improve acceleration in that gear but require earlier shifts; taller gears reduce torque multiplication and can improve top-speed or cruising behavior.",
+      use: "Use descending ratios from first to top gear. First should be short enough to launch cleanly, middle gears should keep the engine in its power band, and top gear should match the intended maximum speed or cruising feel."
+    },
+    "transmissionDriveline.shiftTimeSeconds": {
+      meaning: "Sets how long each gear change takes.",
+      effects: "Shorter shift time improves acceleration and lap consistency. Longer shift time makes older manuals and slow automatics feel more realistic.",
+      use: "Use very low values for DCT/sequential race cars, moderate values for modern manuals, and higher values for older or comfort-focused automatics."
+    },
+    "chassisGeometry.dimensions.lengthM": {
+      meaning: "Sets the overall vehicle length.",
+      effects: "Length affects packaging, body panel area, mass, cost, yaw inertia, stability, and how much room the car has for powertrain and cabin components.",
+      use: "Use real measurements when possible. Small cars are often 3.5-4.2 m, sports cars around 4.2-4.8 m, and large sedans/GTs above that."
+    },
+    "chassisGeometry.dimensions.widthM": {
+      meaning: "Sets the overall vehicle width.",
+      effects: "Width affects frontal area, body material amount, lateral stability, track packaging, and whether wide tires fit believably.",
+      use: "Use narrower values for economy/vintage cars and wider values for supercars, race cars, or widebody builds."
+    },
+    "chassisGeometry.dimensions.heightM": {
+      meaning: "Sets the overall vehicle height.",
+      effects: "Height affects frontal area, aero drag, body area, center-of-gravity assumptions, and the kind of body style the car resembles.",
+      use: "Use low values for sports cars, medium values for sedans/hatches, and high values for SUVs, vans, or trucks."
+    },
+    "chassisGeometry.wheelbaseM": {
+      meaning: "Sets the distance between front and rear axles.",
+      effects: "Wheelbase affects stability, rotation, packaging, and weight distribution calculations. Longer wheelbases are steadier; shorter wheelbases rotate faster.",
+      use: "Keep wheelbase shorter than overall length by a realistic amount. Tiny cars may be near 2.3 m, sports cars around 2.4-2.8 m, large cars 2.8 m or more."
+    },
+    "chassisGeometry.trackWidthFrontM": {
+      meaning: "Sets the left-to-right distance between the front tire centers.",
+      effects: "Front track width affects front grip leverage, roll behavior, packaging, and stability. It should make sense relative to body width.",
+      use: "Use a value a little narrower than vehicle width. Wider front track can sharpen front-end response but must fit under the body."
+    },
+    "chassisGeometry.trackWidthRearM": {
+      meaning: "Sets the left-to-right distance between the rear tire centers.",
+      effects: "Rear track width affects rear stability, traction stance, and handling balance. Wide rear track can help powerful RWD cars feel planted.",
+      use: "Use a value close to front track unless the car intentionally has a staggered or race-style stance."
+    },
+    "chassisGeometry.cgHeightM": {
+      meaning: "Sets the estimated height of the vehicle center of gravity above the ground.",
+      effects: "CG height strongly affects weight transfer, rollover tendency, braking/acceleration pitch, and cornering feel. Lower CG generally improves handling.",
+      use: "Use low values for sports/race cars, medium values for sedans, and high values for SUVs/trucks. Do not set it unrealistically low just to improve handling."
+    },
+    "tiresWheels.front.sizePreset": {
+      meaning: "Chooses a standard front tire size preset.",
+      effects: "Front tire size changes grip, effective gearing, ride height assumptions, tire mass, wheel/tire cost, and steering response.",
+      use: "Pick a size that fits the vehicle era and body. Narrower front tires suit economy/vintage cars; wider fronts suit performance cars."
+    },
+    "tiresWheels.rear.sizePreset": {
+      meaning: "Chooses a standard rear tire size preset.",
+      effects: "Rear tire size changes traction, effective gearing, tire mass, tire cost, and rear grip balance. It matters especially for RWD and high-power cars.",
+      use: "Use rear tires similar to the front for neutral cars, or wider rear tires for powerful RWD/supercar layouts."
+    },
+    "tiresWheels.tireModel": {
+      meaning: "Chooses the tire model or broad tire family.",
+      effects: "Tire model affects grip assumptions, rolling behavior, cost, and whether the car feels like it is on economy, street, performance, or racing rubber.",
+      use: "Match tire model to the car. Race tires on a commuter car or economy tires on a hypercar will produce unrealistic results."
+    },
+    "tiresWheels.wheels.material": {
+      meaning: "Sets the wheel or rim material.",
+      effects: "Wheel material affects unsprung mass, rotating mass, and wheel cost. Lighter materials can improve response but often cost more.",
+      use: "Use steel for cheap/basic cars, aluminum alloy for common performance and road cars, magnesium or carbon only for high-end or racing builds."
+    },
+    "bodyMaterials.panels": {
+      meaning: "Sets the main body panel material.",
+      effects: "Body panel material affects body mass, material cost, manufacturing cost, and the era/class of car the build resembles.",
+      use: "Use steel for common older/basic cars, aluminum for lightweight premium cars, carbon fiber for high-end performance, and composites/plastic for specialty shells."
+    },
+    "brakes.hardware.frontDiscMm": {
+      meaning: "Sets front brake disc diameter.",
+      effects: "Larger front discs support more braking capacity and heat handling, but add brake mass and cost.",
+      use: "Use larger front discs for heavier or faster cars. Small economy cars can use much smaller discs than track cars or supercars."
+    },
+    "brakes.hardware.rearDiscMm": {
+      meaning: "Sets rear brake disc diameter.",
+      effects: "Rear disc size contributes to braking balance and heat capacity, but excessive rear brake can make the setup unrealistic.",
+      use: "Rear discs are usually smaller than fronts unless the car has unusual packaging or racing hardware."
+    },
+    "aero.styleCategory": {
+      meaning: "Sets the broad body/aero style used for default aerodynamic assumptions.",
+      effects: "Aero style influences drag, downforce expectations, frontal-area assumptions, and top-speed behavior.",
+      use: "Choose the category that matches the body shape: economy hatch, sedan, GT, prototype, open wheel, SUV, and so on."
+    },
+    "aero.downforceCdA": {
+      meaning: "Sets the amount of aerodynamic downforce area.",
+      effects: "More downforce improves high-speed grip and stability but increases drag and can lower top speed.",
+      use: "Use near-zero for ordinary road cars, moderate values for track cars, and high values for prototypes/open-wheel cars."
+    },
+    "engine.ev.powertrainMode": {
+      meaning: "Chooses whether the car is combustion-only, electric-only, or hybrid.",
+      effects: "This changes which powertrain systems are active. Electric and hybrid modes bring in battery mass, motor mass, electrical cost, regen behavior, and different torque delivery.",
+      use: "Use combustion for traditional engines, electric for EVs, and hybrid when both an engine and electric motor contribute to performance."
+    },
+    "engine.ev.batteryCapacityKWh": {
+      meaning: "Sets usable EV battery energy capacity.",
+      effects: "Battery capacity strongly affects EV mass, EV cost, current capability, range assumptions, and how much electric power the derived model can support.",
+      use: "Small hybrids may use under 5 kWh, plug-in hybrids often use 10-30 kWh, normal EVs often use 50-100 kWh, and extreme EVs may exceed that."
+    },
+    "engine.ev.dcBusVoltageV": {
+      meaning: "Sets the high-voltage electrical bus used by the battery, inverter, and motor.",
+      effects: "Higher voltage reduces current for a given power level and can support more powerful EV systems, but implies more advanced electronics and insulation.",
+      use: "Use around 300-400 V for older/basic EVs, 600-800 V for modern performance EVs, and higher values only for prototype-level systems."
+    },
+    "engine.ev.motorType": {
+      meaning: "Chooses the EV motor architecture.",
+      effects: "Motor type changes torque density, efficiency assumptions, cost character, and how believable the derived power and torque are for a given motor size.",
+      use: "Use PMSM for most modern performance EVs, induction for robust high-power setups, and switched reluctance for unusual efficiency/cost-focused designs."
+    },
+    "engine.ev.motorMaterial": {
+      meaning: "Sets the core and rotor material package for the electric motor.",
+      effects: "This affects motor torque density, power density, cost, and motor mass. Rare-earth magnet options are usually stronger and costlier than ferrite or induction-style materials.",
+      use: "Use silicon steel plus NdFeB for typical strong modern motors, ferrite for lower-cost builds, amorphous steel plus NdFeB for high-end efficiency, and steel/copper for induction motors."
+    },
+    "engine.ev.motorOuterDiameterMm": {
+      meaning: "Sets the outside diameter of the electric motor.",
+      effects: "Larger diameter generally increases torque capability and motor mass. It also affects packaging, especially in tight front/rear axle layouts.",
+      use: "Use smaller diameters for compact assist motors and larger diameters for main drive motors. Make sure the motor can physically fit in the selected chassis."
+    },
+    "engine.ev.motorStackLengthMm": {
+      meaning: "Sets the active length of the motor stack.",
+      effects: "Longer stack length increases motor volume, torque/power potential, mass, and cost. It can make the motor harder to package.",
+      use: "Use shorter stacks for compact motors and longer stacks for high-output drive units. Pair stack length with diameter instead of maxing only one dimension."
+    },
+    "engine.ev.motorEfficiency01": {
+      meaning: "Sets combined motor/inverter efficiency from 0 to 1.",
+      effects: "Higher efficiency means less electrical power is wasted as heat. It improves derived output and realism for high-end EVs, but values too close to 1 are usually unrealistic.",
+      use: "Use about 0.85-0.90 for older/basic systems and 0.90-0.96 for good modern systems. Avoid perfect 1.0 efficiency."
+    },
+    "engine.ev.baseRpm": {
+      meaning: "Sets the RPM where the EV motor begins transitioning from constant torque to field-weakening/constant power behavior.",
+      effects: "Lower base RPM gives strong low-speed torque but can limit high-speed pull. Higher base RPM shifts more performance into the upper speed range.",
+      use: "Set base RPM below max RPM. Use lower values for launch-focused motors and higher values for high-speed performance."
+    },
+    "engine.ev.maxRpm": {
+      meaning: "Sets the maximum usable EV motor RPM.",
+      effects: "Max RPM affects gearing, top speed potential, and whether a single-speed EV can cover the desired speed range.",
+      use: "Use values that match motor type and gearing. Many EV drive motors operate far above piston-engine RPM, but the number still needs to match wheel speed and reduction ratio."
+    },
+    "engine.exhaust.system": {
+      meaning: "Chooses the broad exhaust system style.",
+      effects: "Exhaust system affects sound character, flow restriction, fabrication cost, catalyst/muffler assumptions, and how aggressive the car feels.",
+      use: "Use stock/resonated systems for road cars, sport systems for performance street cars, and open/race systems only for track or race builds."
+    },
+    "engine.exhaust.material": {
+      meaning: "Sets the exhaust pipe and muffler material.",
+      effects: "Material changes exhaust mass, heat tolerance, corrosion resistance, and fabrication cost. Titanium and Inconel are lighter or more heat-resistant but much more expensive.",
+      use: "Use steel or stainless for most cars, titanium for expensive lightweight builds, and Inconel/nickel alloys for extreme turbo or race applications."
+    },
+    "engine.exhaust.pipeOuterDiameterMm": {
+      meaning: "Sets exhaust pipe outside diameter.",
+      effects: "Larger pipe diameter can reduce restriction for high-power engines, but adds mass, cost, and can reduce realism on small engines.",
+      use: "Use smaller diameters for economy/small engines, larger diameters for high-output or turbo engines, and avoid giant pipe sizes unless power demand justifies them."
+    },
+    "engine.exhaust.wallThicknessMm": {
+      meaning: "Sets exhaust pipe wall thickness.",
+      effects: "Thicker walls increase durability, heat capacity, mass, and material cost. Thin walls save weight but may be less believable for cheap or rugged cars.",
+      use: "Use thinner walls for race/lightweight exhausts and thicker walls for production, off-road, or heavy-duty systems."
+    },
+    "engine.exhaust.totalLengthM": {
+      meaning: "Sets total exhaust pipe length.",
+      effects: "Longer exhausts add mass and cost and can change sound/flow assumptions. Short exhausts suit mid-engine or race layouts.",
+      use: "Use longer lengths for front-engine cars with rear exits, shorter lengths for mid/rear-engine cars or side-exit race systems."
+    },
+    "engine.exhaust.mufflerVolumeL": {
+      meaning: "Sets the muffler or resonator volume.",
+      effects: "More muffler volume adds mass and cost but implies quieter, more road-legal sound. Less volume implies louder, harsher exhaust.",
+      use: "Use larger volumes for luxury/road cars and smaller volumes for sports/race cars."
+    },
+    "engine.exhaust.depth01": {
+      meaning: "Controls how deep or bass-heavy the exhaust sound is.",
+      effects: "This mainly affects audio character, not performance. Higher values make the car sound deeper and heavier.",
+      use: "Use higher depth for large displacement engines and lower depth for small, high-revving engines."
+    },
+    "engine.exhaust.ring01": {
+      meaning: "Controls the bright ringing or metallic edge in the exhaust sound.",
+      effects: "This affects perceived sharpness and race-car character in audio. It usually does not affect mass or cost.",
+      use: "Use more ring for thin-wall race exhausts and less for muffled road cars."
+    },
+    "engine.exhaust.space01": {
+      meaning: "Controls how spacious or resonant the exhaust sound feels.",
+      effects: "This affects audio ambience and perceived exhaust volume. It does not represent a direct performance part.",
+      use: "Use low values for tight, direct exhaust notes and higher values for larger resonators or dramatic race-style sound."
+    },
+    "transmissionDriveline.clutchType": {
+      meaning: "Chooses the clutch or torque-coupling hardware between engine and gearbox.",
+      effects: "Clutch type affects launch feel, shift character, drivetrain realism, and cost assumptions. Torque converters suit automatics; single/dual clutches suit manuals and DCTs.",
+      use: "Use single clutch for manuals, dual clutch for DCTs, torque converter for automatics, and none for direct EV-style drive units."
+    },
+    "transmissionDriveline.awdTorqueSplit.activeRange": {
+      meaning: "Sets how an AWD system can split torque between front and rear axles.",
+      effects: "A wider active range can improve traction and handling flexibility, but implies more advanced and costly AWD control hardware.",
+      use: "Use fixed 50:50 for simple mechanical AWD, narrower active ranges for basic systems, and wide ranges for modern performance AWD."
+    },
+    "transmissionDriveline.differentials.front": {
+      meaning: "Chooses the front differential type.",
+      effects: "Front differential choice affects front-axle traction, torque steer, corner entry/exit behavior, cost, and driveline complexity.",
+      use: "Use open for simple low-power cars, limited-slip for performance FWD/AWD cars, and locking styles for off-road or specialty builds."
+    },
+    "transmissionDriveline.differentials.center": {
+      meaning: "Chooses the center differential or coupling type for AWD systems.",
+      effects: "Center differential choice controls how front/rear torque differences are handled, affecting launch traction, rotation, stability, and AWD cost.",
+      use: "Use viscous or clutch-style systems for road AWD, mechanical center diffs for performance/rally layouts, and locked couplings for off-road or simple systems."
+    },
+    "transmissionDriveline.differentials.rear": {
+      meaning: "Chooses the rear differential type.",
+      effects: "Rear differential choice strongly affects power delivery, oversteer behavior, launch traction, durability, and cost.",
+      use: "Use open for economy cars, limited-slip for sports/performance cars, locking for off-road or drag-style builds, and spool-like setups only for race cars."
+    },
+    "transmissionDriveline.neutralBehavior": {
+      meaning: "Describes what the drivetrain does when no drive gear is engaged.",
+      effects: "Neutral behavior affects coast-down feel, engine braking assumptions, and whether the vehicle feels like it freewheels, holds torque, or behaves like a conventional gearbox.",
+      use: "Use coast for normal cars. Use stronger hold or drag behavior only for unusual transmissions, EV control strategies, or special simulation behavior."
+    },
+    "tiresWheels.front.sectionWidthMm": {
+      meaning: "Sets front tire tread section width.",
+      effects: "Wider front tires increase potential front grip, steering effort, tire mass, and tire cost. They can also make the car tramline or feel less efficient.",
+      use: "Use narrower fronts for economy and vintage cars, moderate widths for sports cars, and very wide fronts for track-focused cars."
+    },
+    "tiresWheels.rear.sectionWidthMm": {
+      meaning: "Sets rear tire tread section width.",
+      effects: "Wider rear tires increase rear traction and can help powerful cars launch, but add mass, drag, and cost.",
+      use: "Match the rear width to driven-wheel power. High-power RWD cars usually need wider rear tires than low-power FWD cars."
+    },
+    "tiresWheels.front.aspectRatio": {
+      meaning: "Sets front tire sidewall height as a percentage of tire width.",
+      effects: "Lower aspect ratios sharpen response but reduce sidewall compliance. Higher aspect ratios add comfort and vintage/off-road character.",
+      use: "Use low values for modern sports tires, medium for normal road cars, and high values for vintage, comfort, or off-road builds."
+    },
+    "tiresWheels.rear.aspectRatio": {
+      meaning: "Sets rear tire sidewall height as a percentage of tire width.",
+      effects: "Rear sidewall affects traction compliance, ride, and how progressive the rear grip feels.",
+      use: "Keep it compatible with the front tire and body style. Drag or muscle builds can justify taller rear sidewalls."
+    },
+    "tiresWheels.front.rimIn": {
+      meaning: "Sets front wheel rim diameter in inches.",
+      effects: "Larger rims can fit bigger brakes and sharpen tire response, but often add cost and reduce tire sidewall.",
+      use: "Use smaller rims for vintage/economy cars, mid-size rims for normal sports cars, and large rims for modern high-performance cars."
+    },
+    "tiresWheels.rear.rimIn": {
+      meaning: "Sets rear wheel rim diameter in inches.",
+      effects: "Rear rim diameter affects brake clearance, tire sidewall, rotational mass, and rear tire package realism.",
+      use: "Usually keep rear rim diameter near the front. Use staggered sizes only for cars that intentionally have staggered wheels."
+    },
+    "simulationExtended.suspensionKinematics.springRatesNPerM.front": {
+      meaning: "Sets front suspension spring stiffness.",
+      effects: "Higher front spring rate reduces front roll/dive but can reduce mechanical grip over bumps. It also influences derived chassis system mass/cost estimates.",
+      use: "Use softer rates for comfort/rough roads and stiffer rates for track cars. Balance with rear spring rate instead of changing only one end."
+    },
+    "simulationExtended.suspensionKinematics.springRatesNPerM.rear": {
+      meaning: "Sets rear suspension spring stiffness.",
+      effects: "Higher rear spring rate can sharpen rotation but may reduce rear traction over bumps. It affects ride balance and handling character.",
+      use: "Use rear rate to tune balance. Too stiff can make the car nervous; too soft can make it squat and understeer."
+    },
+    "simulationExtended.steeringModel.ackermannPct": {
+      meaning: "Sets how much Ackermann steering geometry the front wheels use.",
+      effects: "Ackermann changes low-speed turning behavior and tire scrub. It affects steering realism more than mass or cost.",
+      use: "Use higher Ackermann for street cars and tighter turns, and lower values for some race cars that prioritize high-speed cornering."
+    },
+    "simulationExtended.steeringModel.inputRateLimitDegPerS": {
+      meaning: "Limits how fast steering input can change.",
+      effects: "Lower limits make steering slower and smoother. Higher limits make the car respond more sharply to player input.",
+      use: "Use higher values for sports/race cars and lower values for heavy or comfort-focused vehicles."
+    },
+    "brakes.hardware.discType": {
+      meaning: "Chooses brake disc construction and material.",
+      effects: "Disc type affects brake heat capacity, cost, mass, and whether the brakes fit the vehicle class. Carbon ceramic is expensive but performance-oriented.",
+      use: "Use solid/ventilated steel for normal cars, larger ventilated steel for performance, and carbon ceramic only for exotic or track-focused builds."
+    },
+    "electronics.tractionControl": {
+      meaning: "Describes the traction control system level.",
+      effects: "Traction control affects how believable the car is under high power and low grip. Advanced systems add electronics cost and can make powerful cars easier to drive.",
+      use: "Use none/basic for older cars, standard for modern road cars, and advanced for high-power performance cars."
+    },
+    "electronics.launchControl": {
+      meaning: "Describes whether the car has launch control.",
+      effects: "Launch control improves repeatable standing starts and supports high-power traction management. It implies more advanced powertrain electronics.",
+      use: "Use it for modern performance cars, EVs, DCT cars, and race builds. Leave it off for older manuals and basic cars."
+    },
+    "electronics.stabilityControl": {
+      meaning: "Describes the stability control system.",
+      effects: "Stability control affects how road-car believable the build is and implies sensors/control hardware. It can matter for high-power street cars.",
+      use: "Use standard for most modern road cars, advanced for premium/performance cars, and none for vintage or pure race builds."
+    },
+    "simulationExtended.interior.seatCount": {
+      meaning: "Sets how many seats the car carries.",
+      effects: "Seat count affects cabin packaging, interior mass, interior cost, body style expectations, and the type of vehicle the build represents.",
+      use: "Use 1 for single-seat race cars, 2 for sports cars, 4-5 for normal road cars, and higher counts for vans, buses, or special vehicles."
+    },
+    "simulationExtended.fluids.auxiliaryFluidsKg": {
+      meaning: "Adds extra fluid mass not already covered by fuel, oil, coolant, or service fluids.",
+      effects: "This directly adds weight and fluid cost. It is useful for unusual systems such as hydraulics, water injection, extra cooling loops, or specialty equipment.",
+      use: "Leave it at zero for normal cars. Add only the extra fluid mass you can explain with a specific system."
+    },
+    "aero.frontDragFraction": {
+      meaning: "Sets how much of the car's drag is attributed to the front aero balance.",
+      effects: "This affects aero balance assumptions and can influence how drag/downforce are distributed over the car.",
+      use: "Keep it near a realistic balance unless modeling a car with extreme front aero devices."
+    },
+    "aero.frontDownforceFraction": {
+      meaning: "Sets how much of total downforce acts on the front axle.",
+      effects: "More front downforce increases high-speed front grip but can make the rear less stable if overdone. Less front downforce can cause high-speed understeer.",
+      use: "Use balanced values for road/GT cars. Race cars may use more front fraction, but keep it paired with rear aero so the car remains stable."
+    },
+    "engine.configuration.boreStrokeRatio": {
+      meaning: "Sets the bore-to-stroke proportion for piston or steam cylinder geometry.",
+      effects: "A larger ratio implies a wider, shorter-stroke engine that favors RPM. A smaller ratio implies a longer-stroke engine with more piston speed and low-end character.",
+      use: "Use near 1.0 for square engines, above 1.0 for oversquare performance engines, and below 1.0 for long-stroke torque-focused or older designs."
+    },
+    "engine.rodLengthMm": {
+      meaning: "Sets connecting rod length for piston-style geometry.",
+      effects: "Rod length changes rod ratio, piston side loading assumptions, engine height, and how believable high RPM is for the chosen stroke.",
+      use: "Use values that fit displacement and block size. Longer rods suit high-RPM builds, while very short rods should be reserved for compact engines."
+    },
+    "engine.configuration.vvtVvl": {
+      meaning: "Chooses whether the engine has variable valve timing or variable valve lift hardware.",
+      effects: "VVT/VVL improves flexibility across the rev range and implies extra valvetrain hardware, calibration complexity, and cost.",
+      use: "Use none for simple or vintage engines, VVT for modern street engines, and VVT plus lift control for high-output naturally aspirated or advanced performance engines."
+    },
+    "engine.fuel.type": {
+      meaning: "Selects the fuel the combustion engine is designed to run.",
+      effects: "Fuel type affects realistic compression, boost tolerance, power density, running cost, and the vehicle era or class the engine fits.",
+      use: "Use gasoline for most road cars, diesel for compression-ignition torque builds, ethanol/methanol for specialty high-boost or race builds, and hydrogen only for experimental designs."
+    },
+    "engine.fuel.octaneRequirement": {
+      meaning: "Describes the anti-knock fuel requirement for the engine tune.",
+      effects: "Higher octane supports higher compression or boost but makes the car more expensive or specialized to operate. Low octane limits aggressive tuning.",
+      use: "Use regular/premium values for road cars and race-fuel values only when compression, boost, or purpose justifies it."
+    },
+    "engine.manufacturing.toleranceGrade": {
+      meaning: "Sets how tightly and carefully the engine is manufactured.",
+      effects: "Tighter tolerances improve high-RPM and high-output believability but increase manufacturing cost. Loose tolerances fit simple, cheap, old, or rugged engines.",
+      use: "Use production tolerance for normal cars, performance for sports cars, and race/precision only for expensive or competition engines."
+    },
+    "engine.control.cylinderImbalance01": {
+      meaning: "Sets how uneven the cylinders or chambers are from each other.",
+      effects: "More imbalance makes the engine rougher and less refined. It can imply cheaper manufacturing, poor tuning, age, damage, or unusual engine character.",
+      use: "Keep it low for modern refined engines. Raise it slightly for vintage, worn, budget, or intentionally rough race engines."
+    },
+    "engine.control.ecuTorqueRateLimitNmPerS": {
+      meaning: "Limits how quickly engine torque is allowed to change.",
+      effects: "Lower limits soften throttle response and protect traction or driveline parts. Higher limits make the engine respond more sharply but can feel abrupt.",
+      use: "Use lower values for comfort, traction management, or heavy driveline protection. Use higher values for mechanical, race, or very responsive builds."
+    },
+    "engine.massModel.structureMassScale01": {
+      meaning: "Scales the structural mass estimate for the engine block, case, mounts, and major load-bearing parts.",
+      effects: "Higher values make the engine heavier and usually more robust. Lower values represent lightweight design but can make high output less believable.",
+      use: "Use lower values for race or exotic engines, near 1.0 for normal production engines, and higher values for heavy-duty or overbuilt designs."
+    },
+    "engine.massModel.accessoryMassScale01": {
+      meaning: "Scales the estimated mass of engine accessories such as pumps, covers, alternators, ancillaries, and support hardware.",
+      effects: "Higher values add engine-system weight for comfort, emissions, durability, or service equipment. Lower values represent stripped race or minimal setups.",
+      use: "Use low values for bare race engines, normal values for road cars, and high values for luxury, emissions-heavy, or industrial builds."
+    },
+    "engine.steam.fuelType": {
+      meaning: "Chooses the burner fuel used by a steam powerplant.",
+      effects: "Fuel type affects period correctness, energy density assumptions, burner character, and how believable the steam system is.",
+      use: "Use coal or wood for antique concepts, kerosene/diesel for practical burners, and exotic fuels only for experimental builds."
+    },
+    "engine.steam.boilerPressureBar": {
+      meaning: "Sets the steam boiler operating pressure.",
+      effects: "Higher pressure can support more power from a smaller expander, but increases boiler strength requirements, mass, danger, and cost.",
+      use: "Use conservative pressure for old road vehicles and higher pressure only for advanced or competition steam designs."
+    },
+    "engine.steam.boilerVolumeL": {
+      meaning: "Sets the boiler volume available to store and generate steam.",
+      effects: "More volume improves steam reserve and sustained output but adds mass, warm-up burden, packaging size, and cost.",
+      use: "Use smaller boilers for light novelty builds and larger boilers for heavy vehicles or sustained high-power steam cars."
+    },
+    "engine.steam.superheatC": {
+      meaning: "Sets how much the steam is heated above its boiling point after vaporization.",
+      effects: "More superheat improves efficiency and power density, but demands better materials, insulation, and heat management.",
+      use: "Use modest superheat for simple steam vehicles and higher values for advanced, high-performance steam systems."
+    },
+    "engine.steam.cutoff01": {
+      meaning: "Sets the fraction of piston stroke during which steam admission remains open.",
+      effects: "Higher cutoff gives stronger low-speed torque and steam use. Lower cutoff expands steam more efficiently but can reduce launch force.",
+      use: "Use higher cutoff for starts or heavy vehicles and lower cutoff for efficient cruising or high-speed operation."
+    },
+    "engine.steam.expanderEfficiency01": {
+      meaning: "Sets how efficiently the steam expander turns steam energy into shaft work.",
+      effects: "Higher efficiency raises useful output without adding boiler size. Unrealistically high values make steam performance too generous.",
+      use: "Use lower values for simple reciprocating systems and higher values for carefully designed compound or turbine-like systems."
+    },
+    "engine.steam.mechanicalEfficiency01": {
+      meaning: "Sets drivetrain-like mechanical efficiency inside the steam engine mechanism.",
+      effects: "Higher values reduce friction losses. Lower values represent heavy, leaky, old, or crude machinery.",
+      use: "Use high but imperfect values for well-built systems and lower values for antique, industrial, or worn builds."
+    },
+    "engine.steam.condenserEfficiency01": {
+      meaning: "Sets how effectively the condenser recovers water and improves the steam cycle.",
+      effects: "Better condensation improves range and efficiency but adds radiator-like mass, packaging volume, and complexity.",
+      use: "Use low values for open or antique systems, moderate values for practical road steam cars, and high values for advanced closed-cycle concepts."
+    },
+    "engine.steam.burnRate01": {
+      meaning: "Scales how aggressively the burner supplies heat to the boiler.",
+      effects: "Higher burn rate improves response and peak steam generation but increases heat load, fuel use, and burner demands.",
+      use: "Use low values for economy or gentle vehicles and higher values for performance steam builds with enough boiler and condenser capacity."
+    },
+    "engine.steam.waterMassKg": {
+      meaning: "Sets the onboard water inventory for a steam vehicle.",
+      effects: "More water improves operating range and thermal reserve but directly adds weight and packaging demand.",
+      use: "Use enough water for the intended vehicle size. Very low water mass only makes sense for short-run or demonstration builds."
+    },
+    "engine.steam.maxSteamTempC": {
+      meaning: "Sets the maximum steam temperature the system is designed to tolerate.",
+      effects: "Higher temperature can improve power and efficiency but requires better boiler, valve, seal, and lubrication materials.",
+      use: "Keep antique systems conservative. Use high temperatures only for advanced or race-oriented steam powerplants."
+    },
+    "chassisGeometry.dimensions.avgPanelThicknessMm": {
+      meaning: "Sets the average thickness of body panels.",
+      effects: "Thicker panels add body mass, cost, dent resistance, and ruggedness. Thin panels reduce weight but can feel fragile or race-only.",
+      use: "Use thin values for lightweight shells, normal values for production bodies, and thicker values for utility or armored-feeling vehicles."
+    },
+    "chassisGeometry.dimensions.frameSectionThicknessMm": {
+      meaning: "Sets the wall thickness used for main frame or unibody structural sections.",
+      effects: "Thicker structure increases chassis mass, stiffness, durability, and material cost.",
+      use: "Use lower values for lightweight race shells and higher values for trucks, heavy cars, off-roaders, or very powerful builds."
+    },
+    "chassisGeometry.dimensions.subframeSectionThicknessMm": {
+      meaning: "Sets the wall thickness of subframes and local suspension/powertrain support structures.",
+      effects: "Thicker subframes improve strength around suspension and drivetrain loads but add localized mass and cost.",
+      use: "Increase it for heavy engines, hard launches, off-road use, or large tires. Keep it moderate for light road cars."
+    },
+    "chassisGeometry.steeringRatio": {
+      meaning: "Sets steering-wheel rotation relative to road-wheel angle.",
+      effects: "Lower ratios make steering quicker and more sensitive. Higher ratios make steering slower, calmer, and more appropriate for heavy or older vehicles.",
+      use: "Use quick ratios for sports/race cars and slower ratios for luxury, vintage, truck, or bus-like vehicles."
+    },
+    "chassisGeometry.maxRoadWheelAngleDeg": {
+      meaning: "Sets the maximum front road-wheel steering angle.",
+      effects: "More angle tightens low-speed turning and drift capability but may be unrealistic with wide tires or tight fenders.",
+      use: "Use moderate values for normal cars, higher values for drift/off-road/tight-turn builds, and lower values for high-speed race cars."
+    },
+    "chassisGeometry.suspension.frontType": {
+      meaning: "Names the front suspension layout.",
+      effects: "This affects player-facing realism and may guide validation or interpretation of spring, damper, geometry, and durability fields.",
+      use: "Use terms like MacPherson strut, double wishbone, solid axle, trailing arm, or kart axle that match the vehicle."
+    },
+    "chassisGeometry.suspension.rearType": {
+      meaning: "Names the rear suspension layout.",
+      effects: "Rear layout shapes what handling, packaging, and durability settings make sense for the car.",
+      use: "Use torsion beam or trailing arm for simple cars, multi-link/double wishbone for performance cars, solid axle for trucks or old muscle cars, and kart axle for karts."
+    },
+    "simulationExtended.suspensionKinematics.casterDeg": {
+      meaning: "Sets front steering caster angle.",
+      effects: "More caster improves straight-line stability and self-centering and can add camber gain while steering. Too much can make steering heavy.",
+      use: "Use lower caster for old/basic cars and higher caster for modern performance cars, drift cars, and high-speed stability."
+    },
+    "simulationExtended.suspensionKinematics.kpiDeg": {
+      meaning: "Sets kingpin inclination or steering axis inclination.",
+      effects: "KPI affects steering feel, scrub behavior, camber change while steering, and packaging around the wheel.",
+      use: "Use realistic moderate values. Extreme KPI can make the steering geometry feel artificial or hard to justify."
+    },
+    "simulationExtended.suspensionKinematics.antiDivePct": {
+      meaning: "Sets how much front suspension geometry resists nose dive under braking.",
+      effects: "More anti-dive reduces pitch under braking but can make braking over bumps harsher and less compliant.",
+      use: "Use small to moderate values for road cars and higher values for race or heavy vehicles that need pitch control."
+    },
+    "simulationExtended.suspensionKinematics.antiSquatPct": {
+      meaning: "Sets how much rear suspension geometry resists squat under acceleration.",
+      effects: "More anti-squat keeps the rear from compressing under power but can reduce traction compliance on rough surfaces.",
+      use: "Use more for powerful RWD/AWD cars and less for comfort, low-power, or loose-surface builds."
+    },
+    "simulationExtended.suspensionKinematics.arbRatesNmPerDeg.front": {
+      meaning: "Sets front anti-roll bar stiffness.",
+      effects: "More front ARB reduces body roll but shifts balance toward understeer and can reduce inside-front grip over bumps.",
+      use: "Raise it for sharper front response or flat cornering, but balance it against rear ARB and spring rates."
+    },
+    "simulationExtended.suspensionKinematics.arbRatesNmPerDeg.rear": {
+      meaning: "Sets rear anti-roll bar stiffness.",
+      effects: "More rear ARB reduces roll and can make the car rotate more readily, but too much can reduce rear traction.",
+      use: "Increase carefully on FWD or understeering cars. Keep it conservative on powerful RWD cars unless oversteer is intended."
+    },
+    "simulationExtended.steeringModel.selfAligningReturnGain": {
+      meaning: "Sets how strongly the steering returns toward center.",
+      effects: "Higher gain makes steering recentre more assertively. Lower gain makes steering feel loose, manual, or less stable.",
+      use: "Use higher values for stable road cars and lower values for old, low-caster, or intentionally light steering setups."
+    },
+    "simulationExtended.chassis.structureType": {
+      meaning: "Chooses the main chassis construction style.",
+      effects: "Structure type affects mass, stiffness, manufacturing style, cost assumptions, and whether the car feels like a unibody, ladder-frame, spaceframe, or kart-like vehicle.",
+      use: "Use unibody for most road cars, ladder for trucks/off-roaders, spaceframe for race or kit cars, and kart tubular only for kart-scale builds."
+    },
+    "simulationExtended.chassis.reinforcement01": {
+      meaning: "Scales extra chassis reinforcement beyond the base structure.",
+      effects: "More reinforcement adds mass and cost but improves the believability of high power, heavy loads, racing use, or rough terrain.",
+      use: "Use low values for light road cars, moderate values for performance cars, and high values for race cages, off-road builds, or heavy-duty vehicles."
+    },
+    "simulationExtended.interior.trimLevel": {
+      meaning: "Chooses the broad interior finish level.",
+      effects: "Trim level changes interior mass, comfort equipment assumptions, cost, and vehicle class.",
+      use: "Use stripped/race for competition builds, basic/street for ordinary cars, and luxury for premium heavy interiors."
+    },
+    "simulationExtended.interior.seatType": {
+      meaning: "Chooses the construction style of each seat.",
+      effects: "Seat type affects seat mass, safety/comfort expectations, cost, and whether the car feels like a kart, race car, road car, luxury car, or bus.",
+      use: "Use lightweight shells for race cars, standard seats for normal road cars, luxury power seats for premium cars, and heavy-duty seats for commercial vehicles."
+    },
+    "simulationExtended.interior.soundDeadening01": {
+      meaning: "Scales insulation and noise-control material in the cabin.",
+      effects: "More sound deadening adds mass and cost but makes the car more refined. Less saves weight and suits race or stripped builds.",
+      use: "Use low values for race cars, moderate values for sporty road cars, and high values for luxury or touring vehicles."
+    },
+    "simulationExtended.interior.infotainment01": {
+      meaning: "Scales dashboard electronics, displays, speakers, and entertainment hardware.",
+      effects: "More infotainment adds mass, electrical complexity, and cost. Less fits old, race, or basic vehicles.",
+      use: "Use low values for vintage/race/basic cars and higher values for modern premium vehicles."
+    },
+    "simulationExtended.interior.safetyEquipmentLevel": {
+      meaning: "Chooses the level of safety hardware included in the cabin and body systems.",
+      effects: "Higher safety equipment adds mass and cost but improves modern road-car believability. Race safety is different from road safety.",
+      use: "Use minimal for karts/vintage/specials, road for normal modern cars, track for dual-purpose cars, and race for competition shells."
+    },
+    "simulationExtended.fluids.profile": {
+      meaning: "Selects the base fluid provisioning profile.",
+      effects: "The profile shapes fuel, oil, coolant, brake fluid, and service-fluid assumptions before individual fill scales are applied.",
+      use: "Use auto-road for normal cars, kart-minimal for tiny/simple vehicles, race-light for stripped competition cars, and heavy-duty for large or commercial vehicles."
+    },
+    "simulationExtended.fluids.fuelFill01": {
+      meaning: "Sets how full the fuel tank is for the mass estimate.",
+      effects: "Higher fill directly adds fuel weight. It can change vehicle mass and balance depending on how the rest of the model uses fuel load.",
+      use: "Use 0.5-1.0 for road-ready cars, lower values for qualifying/time-attack style setups, and zero only for non-combustion builds."
+    },
+    "simulationExtended.fluids.oilFill01": {
+      meaning: "Sets how much of the normal oil capacity is included.",
+      effects: "Oil fill adds a small but real amount of mass and is required for a believable running combustion or gearbox system.",
+      use: "Keep it near 1.0 for normal complete vehicles. Lower values are mainly for special test conditions."
+    },
+    "simulationExtended.fluids.coolantFill01": {
+      meaning: "Sets how much coolant mass is included.",
+      effects: "Coolant fill adds weight and supports cooling-system realism for combustion, hybrid, and some EV builds.",
+      use: "Use near 1.0 for road cars. Use lower values only for air-cooled, very small, or short-run race concepts."
+    },
+    "simulationExtended.fluids.serviceFill01": {
+      meaning: "Scales miscellaneous service fluids such as brake fluid, washer fluid, hydraulic fluid, and similar small reservoirs.",
+      effects: "Higher values add small amounts of mass and make the vehicle feel more road-complete.",
+      use: "Use full values for road vehicles and lower values for stripped race cars or minimal prototypes."
+    },
+    "simulationExtended.fluids.coolingSystemInstalled01": {
+      meaning: "Marks whether a full cooling system is installed.",
+      effects: "Installing cooling hardware adds mass and cost but is necessary for most combustion, hybrid, and high-output EV builds.",
+      use: "Use 1 for nearly all real road cars. Use 0 only for air-cooled, kart-scale, or very unusual builds."
+    },
+    "tiresWheels.front.size": {
+      meaning: "Stores the front tire size string, such as 225/45R17.",
+      effects: "The parsed size drives front width, sidewall, rim, effective radius, tire mass, and front grip assumptions.",
+      use: "Enter a real tire format when a preset is not enough. Keep it physically compatible with the car's body and brakes."
+    },
+    "tiresWheels.rear.size": {
+      meaning: "Stores the rear tire size string, such as 255/40R18.",
+      effects: "The parsed size drives rear width, sidewall, rim, effective radius, tire mass, gearing effect, and driven-wheel traction.",
+      use: "Use wider rear sizes for powerful RWD cars when appropriate, but keep diameter and body fit realistic."
+    },
+    "tiresWheels.front.coldPressureBar": {
+      meaning: "Sets front tire pressure before heat buildup.",
+      effects: "Pressure changes tire stiffness, contact patch behavior, response, comfort, and grip balance at the front axle.",
+      use: "Use lower values for soft grip or rough surfaces and higher values for response, load capacity, or low rolling resistance."
+    },
+    "tiresWheels.rear.coldPressureBar": {
+      meaning: "Sets rear tire pressure before heat buildup.",
+      effects: "Rear pressure changes traction compliance, ride, rolling resistance, and oversteer/understeer balance.",
+      use: "Tune against front pressure. Lower rear pressure can help launch traction; higher rear pressure can make the rear more lively."
+    },
+    "tiresWheels.contactType": {
+      meaning: "Chooses whether the vehicle uses normal wheels or continuous treads.",
+      effects: "Contact type changes which tire or tread fields matter and shifts the build from car-like tire behavior to tracked-vehicle assumptions.",
+      use: "Use wheels for cars, karts, trucks, and most racers. Use treads only for tanks, snow machines, or experimental tracked vehicles."
+    },
+    "tiresWheels.tireSpec": {
+      meaning: "Chooses a named tire or tire class preset.",
+      effects: "The tire spec sets grip character, wet/dry behavior, era, construction expectation, and how aggressive the tire model should be.",
+      use: "Choose a tire that matches vehicle era and purpose. Slicks and semi-slicks belong on track builds, not ordinary commuters."
+    },
+    "tiresWheels.massModel.tireConstructionFactor": {
+      meaning: "Scales tire mass for construction style beyond simple tire size.",
+      effects: "Higher values represent heavier carcasses, belts, or rugged construction. Lower values represent lightweight racing construction.",
+      use: "Use higher values for truck/off-road/utility tires and lower values for lightweight competition tires."
+    },
+    "simulationExtended.tireModel.longitudinalStiffnessNPerSlip": {
+      meaning: "Sets tire stiffness in acceleration and braking slip.",
+      effects: "Higher longitudinal stiffness gives sharper drive/brake response but can make breakaway abrupt. Lower stiffness feels softer and more progressive.",
+      use: "Use higher values for performance tires and lower values for vintage, comfort, off-road, or low-grip tires."
+    },
+    "simulationExtended.tireModel.lateralStiffnessNPerRad": {
+      meaning: "Sets tire stiffness in cornering slip angle.",
+      effects: "Higher lateral stiffness sharpens steering and cornering response. Lower stiffness makes the tire feel flexible, delayed, or vintage.",
+      use: "Use high values for modern performance tires and lower values for bias-ply, off-road, or comfort-focused tires."
+    },
+    "simulationExtended.tireModel.combinedSlipEllipseK": {
+      meaning: "Controls how braking/acceleration grip combines with cornering grip.",
+      effects: "Higher values can make combined braking-and-turning grip fall off more sharply. Lower values allow more forgiving blended inputs.",
+      use: "Use stricter values for slick/performance tires and softer values for forgiving street or low-grip tires."
+    },
+    "simulationExtended.tireModel.relaxationLengthM.front": {
+      meaning: "Sets how far the front tire rolls before lateral force fully builds.",
+      effects: "Longer relaxation length delays steering response. Shorter length makes the front axle react quickly.",
+      use: "Use short values for stiff low-profile tires and longer values for tall, soft, vintage, or off-road tires."
+    },
+    "simulationExtended.tireModel.relaxationLengthM.rear": {
+      meaning: "Sets how far the rear tire rolls before lateral force fully builds.",
+      effects: "Longer rear relaxation makes rear response slower and smoother. Shorter values make rotation feel immediate.",
+      use: "Use longer values for comfort/vintage tires and shorter values for modern performance or race tires."
+    },
+    "simulationExtended.tireModel.loadSensitivityExp": {
+      meaning: "Sets how tire grip changes as vertical load increases.",
+      effects: "Higher load sensitivity means added weight transfer gives less proportional grip, making balance and weight transfer more important.",
+      use: "Use modest values for modern performance tires and stronger sensitivity for older, narrow, or overloaded tires."
+    },
+    "simulationExtended.treadDrive.treadWidthMm": {
+      meaning: "Sets the width of each continuous tread.",
+      effects: "Wider treads increase contact area, traction, mass, drag, and packaging width.",
+      use: "Use narrow treads for small snow/utility vehicles and wide treads for heavy tracked machines."
+    },
+    "simulationExtended.treadDrive.treadThicknessMm": {
+      meaning: "Sets the belt or tread thickness for tracked drive.",
+      effects: "Thicker treads add mass and durability but increase rotating losses and cost.",
+      use: "Use thinner treads for light vehicles and thicker treads for heavy, rugged, or off-road machines."
+    },
+    "simulationExtended.treadDrive.bogieCountPerSide": {
+      meaning: "Sets the number of bogie/support wheels on each side of a tracked vehicle.",
+      effects: "More bogies spread load and improve support but add mass, parts count, maintenance, and cost.",
+      use: "Use fewer bogies for small simple treads and more for long/heavy tracked platforms."
+    },
+    "chassisGeometry.bodyInstalled01": {
+      meaning: "Marks whether the body shell is installed on the vehicle.",
+      effects: "A missing body removes or reduces body-panel mass and aero assumptions. An installed body makes the model behave like a complete vehicle.",
+      use: "Use 1 for complete cars and 0 only for bare chassis, karts, test rigs, or exposed-frame builds."
+    },
+    "bodyworkVisual.spriteBase": {
+      meaning: "Chooses the visual sprite family used to draw the car in the builder and game UI.",
+      effects: "This changes visual presentation, not the physical model. It does not directly change mass, cost, acceleration, grip, or durability.",
+      use: "Use a sprite base that matches the body style you are building. If a sprite key does not exist, the car may display with the wrong art or a fallback image."
+    },
+    "simulationExtended.brakeModel.abs": {
+      meaning: "Sets whether anti-lock braking is enabled.",
+      effects: "ABS improves braking stability and road-car realism but implies sensors, control hardware, and electronics cost.",
+      use: "Use 1 for most modern road cars and 0 for vintage, basic, kart, or some race-only builds."
+    },
+    "simulationExtended.brakeModel.brakeAssist": {
+      meaning: "Sets whether brake assist is present.",
+      effects: "Brake assist helps reach full braking force quickly in emergency stops and implies modern road-car electronics.",
+      use: "Use it for modern street cars and leave it off for older, mechanical, or race-focused builds."
+    },
+    "simulationExtended.brakeModel.absSlipTarget": {
+      meaning: "Sets the wheel slip target ABS tries to maintain.",
+      effects: "Lower targets are conservative and stable. Higher targets can brake harder near peak grip but risk more lockup feel.",
+      use: "Use moderate values for road ABS and slightly more aggressive values for track-oriented systems."
+    },
+    "simulationExtended.brakeModel.absCycleHz": {
+      meaning: "Sets how quickly the ABS controller pulses or updates brake pressure.",
+      effects: "Higher cycle rates feel smoother and more modern. Lower rates feel older, rougher, or less refined.",
+      use: "Use lower values for early ABS and higher values for modern performance systems."
+    },
+    "simulationExtended.brakeModel.brakeFadeStartC": {
+      meaning: "Sets the brake temperature where fade begins.",
+      effects: "Higher fade-start temperature means the brakes tolerate more heat before losing effectiveness.",
+      use: "Use lower values for drums or basic street brakes and higher values for performance pads, race pads, or carbon ceramic systems."
+    },
+    "simulationExtended.brakeModel.brakeFadeFullC": {
+      meaning: "Sets the brake temperature where fade becomes severe.",
+      effects: "Higher full-fade temperature gives more thermal headroom during repeated hard stops or track use.",
+      use: "Keep it above the fade-start temperature. Use large gaps for brakes with gradual fade and small gaps for brakes that drop off quickly."
+    },
+    "simulationExtended.brakeModel.parkingBrakeType": {
+      meaning: "Describes the parking brake mechanism.",
+      effects: "Parking brake type affects road-car completeness, rear brake hardware assumptions, and whether the setup feels vintage, modern, or race-focused.",
+      use: "Use cable/manual for older or simple cars, electronic for modern road cars, hydraulic for drift/race use, and none only for pure race or incomplete builds."
+    },
+    "electronics.torqueManagement": {
+      meaning: "Describes how the car limits or shapes delivered torque electronically.",
+      effects: "Torque management can make high-output cars more controllable and protect driveline parts, while implying modern control hardware.",
+      use: "Use none/basic for older mechanical cars, standard for modern road cars, and advanced for powerful EVs, hybrids, AWD cars, or supercars."
+    },
+    "engine.powerUnits.0.positionPreset": {
+      meaning: "Chooses a preset location for the first power unit in a multi-power-unit build.",
+      effects: "Power unit position affects weight distribution, packaging believability, traction balance, and whether the layout feels front-, mid-, rear-, or axle-mounted.",
+      use: "Use presets for normal layouts before editing coordinates. Front presets suit conventional cars, mid/rear presets suit sports cars, and axle presets suit EV drive units."
+    },
+    "schema_version": {
+      meaning: "Stores the internal schema version for the car specification format.",
+      effects: "This tells import/export and migration code what shape of JSON it is reading. It is not a tuning parameter and does not represent a car part.",
+      use: "Leave this alone unless you are deliberately testing data migration. Normal car building should not require editing it."
+    }
+  };
+
+  const FIELD_PATTERNS = [
+    [/^transmissionDriveline\.gearRatios\.\d+$/, FIELD_READMES["transmissionDriveline.gearRatios"]],
+    [/^engine\.powerUnits\.\d+\.type$/, FIELD_READMES["engine.motorType"]],
+    [/^engine\.powerUnits\.\d+\.positionPreset$/, FIELD_READMES["engine.powerUnits.0.positionPreset"]],
+    [/^engine\.powerUnits\.\d+\.positionXM$/, {
+      meaning: "Sets this power unit's front-to-rear position in meters, with positive values toward the front.",
+      effects: "Moving a power unit changes weight distribution, polar inertia, axle load, and packaging realism.",
+      use: "Use positive values for front-mounted units, near zero for central units, and negative values for rear-mounted units. Keep the value inside the wheelbase."
+    }],
+    [/^engine\.powerUnits\.\d+\.positionYM$/, {
+      meaning: "Sets this power unit's left-to-right position in meters, with positive values toward the right side.",
+      effects: "Side offset changes left/right balance and can represent asymmetric packaging, side-mounted hardware, or unusual prototypes.",
+      use: "Keep this near zero for most cars. Use offsets only when the layout intentionally places mass off center."
+    }],
+    [/^engine\.powerUnits\.\d+\.positionZM$/, {
+      meaning: "Sets this power unit's height above the floor in meters.",
+      effects: "Higher placement raises center of gravity and pitch/roll inertia. Lower placement improves handling but must still fit the chassis and drivetrain.",
+      use: "Use low values for sports cars and EV axle units, higher values for trucks or tall engine bays, and avoid values below the physical floor."
+    }],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.configuration\.layout$/, FIELD_READMES["engine.configuration.layout"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.configuration\.cylinders$/, FIELD_READMES["engine.configuration.cylinders"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.configuration\.rotorCount$/, FIELD_READMES["engine.configuration.rotorCount"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.configuration\.perCylinderDisplacementCc$/, FIELD_READMES["engine.configuration.perCylinderDisplacementCc"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.configuration\.boreStrokeRatio$/, FIELD_READMES["engine.configuration.boreStrokeRatio"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.rodLengthMm$/, FIELD_READMES["engine.rodLengthMm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.compressionRatio$/, FIELD_READMES["engine.compressionRatio"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.powerTorque\.peakPowerKw$/, FIELD_READMES["engine.powerTorque.peakPowerKw"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.powerTorque\.peakTorqueNm$/, FIELD_READMES["engine.powerTorque.peakTorqueNm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.powerTorque\.peakPowerRpm$/, FIELD_READMES["engine.powerTorque.peakPowerRpm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.powerTorque\.peakTorqueRpmStart$/, FIELD_READMES["engine.powerTorque.peakTorqueRpmStart"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.powerTorque\.peakTorqueRpmEnd$/, FIELD_READMES["engine.powerTorque.peakTorqueRpmEnd"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.idleRpm$/, FIELD_READMES["engine.idleRpm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.redlineRpm$/, FIELD_READMES["engine.redlineRpm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.limiterRpm$/, FIELD_READMES["engine.limiterRpm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.induction\.type$/, FIELD_READMES["engine.induction.type"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.induction\.turboCount$/, FIELD_READMES["engine.induction.turboCount"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.induction\.boostTargetBarGauge$/, FIELD_READMES["engine.induction.boostTargetBarGauge"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.configuration\.vvtVvl$/, FIELD_READMES["engine.configuration.vvtVvl"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.fuel\.type$/, FIELD_READMES["engine.fuel.type"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.fuel\.octaneRequirement$/, FIELD_READMES["engine.fuel.octaneRequirement"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.materials\.primary$/, FIELD_READMES["engine.materials.primary"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.materials\.block$/, FIELD_READMES["engine.materials.block"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.materials\.head$/, FIELD_READMES["engine.materials.head"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.materials\.pistons$/, FIELD_READMES["engine.materials.pistons"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.materials\.connectingRods$/, FIELD_READMES["engine.materials.connectingRods"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.materials\.crankshaft$/, FIELD_READMES["engine.materials.crankshaft"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.materials\.camshaft$/, FIELD_READMES["engine.materials.camshaft"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.materials\.customNotes$/, FIELD_READMES["engine.materials.customNotes"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.manufacturing\.toleranceGrade$/, FIELD_READMES["engine.manufacturing.toleranceGrade"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.control\.cylinderImbalance01$/, FIELD_READMES["engine.control.cylinderImbalance01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.control\.ecuTorqueRateLimitNmPerS$/, FIELD_READMES["engine.control.ecuTorqueRateLimitNmPerS"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.massModel\.structureMassScale01$/, FIELD_READMES["engine.massModel.structureMassScale01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.massModel\.accessoryMassScale01$/, FIELD_READMES["engine.massModel.accessoryMassScale01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.fuelType$/, FIELD_READMES["engine.steam.fuelType"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.boilerPressureBar$/, FIELD_READMES["engine.steam.boilerPressureBar"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.boilerVolumeL$/, FIELD_READMES["engine.steam.boilerVolumeL"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.superheatC$/, FIELD_READMES["engine.steam.superheatC"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.cutoff01$/, FIELD_READMES["engine.steam.cutoff01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.expanderEfficiency01$/, FIELD_READMES["engine.steam.expanderEfficiency01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.mechanicalEfficiency01$/, FIELD_READMES["engine.steam.mechanicalEfficiency01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.condenserEfficiency01$/, FIELD_READMES["engine.steam.condenserEfficiency01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.burnRate01$/, FIELD_READMES["engine.steam.burnRate01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.waterMassKg$/, FIELD_READMES["engine.steam.waterMassKg"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.steam\.maxSteamTempC$/, FIELD_READMES["engine.steam.maxSteamTempC"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.powertrainMode$/, FIELD_READMES["engine.ev.powertrainMode"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.batteryCapacityKWh$/, FIELD_READMES["engine.ev.batteryCapacityKWh"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.dcBusVoltageV$/, FIELD_READMES["engine.ev.dcBusVoltageV"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.motorType$/, FIELD_READMES["engine.ev.motorType"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.motorMaterial$/, FIELD_READMES["engine.ev.motorMaterial"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.motorOuterDiameterMm$/, FIELD_READMES["engine.ev.motorOuterDiameterMm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.motorStackLengthMm$/, FIELD_READMES["engine.ev.motorStackLengthMm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.motorEfficiency01$/, FIELD_READMES["engine.ev.motorEfficiency01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.baseRpm$/, FIELD_READMES["engine.ev.baseRpm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.ev\.maxRpm$/, FIELD_READMES["engine.ev.maxRpm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.exhaust\.system$/, FIELD_READMES["engine.exhaust.system"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.exhaust\.material$/, FIELD_READMES["engine.exhaust.material"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.exhaust\.pipeOuterDiameterMm$/, FIELD_READMES["engine.exhaust.pipeOuterDiameterMm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.exhaust\.wallThicknessMm$/, FIELD_READMES["engine.exhaust.wallThicknessMm"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.exhaust\.totalLengthM$/, FIELD_READMES["engine.exhaust.totalLengthM"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.exhaust\.mufflerVolumeL$/, FIELD_READMES["engine.exhaust.mufflerVolumeL"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.exhaust\.depth01$/, FIELD_READMES["engine.exhaust.depth01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.exhaust\.ring01$/, FIELD_READMES["engine.exhaust.ring01"]],
+    [/^engine\.powerUnits\.\d+\.unitEngine\.exhaust\.space01$/, FIELD_READMES["engine.exhaust.space01"]],
+    [/^engine\.powerUnits\.\d+\.unitTransmission\.driveType$/, FIELD_READMES["transmissionDriveline.driveType"]],
+    [/^engine\.powerUnits\.\d+\.unitTransmission\.transmissionType$/, FIELD_READMES["transmissionDriveline.transmissionType"]],
+    [/^engine\.powerUnits\.\d+\.unitTransmission\.gearCount$/, FIELD_READMES["transmissionDriveline.gearCount"]],
+    [/^engine\.powerUnits\.\d+\.unitTransmission\.finalDriveRatio$/, FIELD_READMES["transmissionDriveline.finalDriveRatio"]],
+    [/^engine\.powerUnits\.\d+\.unitTransmission\.shiftTimeSeconds$/, FIELD_READMES["transmissionDriveline.shiftTimeSeconds"]],
+    [/^engine\.powerUnits\.\d+\.unitTransmission\.clutchType$/, FIELD_READMES["transmissionDriveline.clutchType"]],
+    [/^engine\.powerUnits\.\d+\.unitTransmission\.awdTorqueSplit\.activeRange$/, FIELD_READMES["transmissionDriveline.awdTorqueSplit.activeRange"]],
+    [/^simulationExtended\.suspensionKinematics\.dampers\.frontBumpNPerMps$/, {
+      meaning: "Sets front bump damping, which resists front suspension compression.",
+      effects: "More front bump damping controls dive and sharp inputs but can make the front skip over bumps and reduce grip.",
+      use: "Use enough to control weight transfer under braking. Avoid using bump damping as a substitute for spring rate."
+    }],
+    [/^simulationExtended\.suspensionKinematics\.dampers\.frontReboundNPerMps$/, {
+      meaning: "Sets front rebound damping, which resists front suspension extension.",
+      effects: "More front rebound controls how quickly the front rises after compression, affecting turn-in, grip recovery, and stability.",
+      use: "Increase carefully for sharper control. Too much rebound can hold the front down after bumps or braking."
+    }],
+    [/^simulationExtended\.suspensionKinematics\.dampers\.rearBumpNPerMps$/, {
+      meaning: "Sets rear bump damping, which resists rear suspension compression.",
+      effects: "More rear bump damping controls squat and rear motion but can reduce traction over bumps.",
+      use: "Use more for powerful or track cars and less for rough-road or traction-focused setups."
+    }],
+    [/^simulationExtended\.suspensionKinematics\.dampers\.rearReboundNPerMps$/, {
+      meaning: "Sets rear rebound damping, which resists rear suspension extension.",
+      effects: "More rear rebound slows rear lift and can stabilize transitions, but too much can make the rear lose compliance.",
+      use: "Tune it with rear spring and ARB. Increase in small steps when the rear feels floaty."
+    }],
+    [/^bodyMaterials\.hood$/, {
+      meaning: "Sets the hood material.",
+      effects: "Hood material changes high-front body mass, panel cost, and the car's lightweight or production character.",
+      use: "Use steel for ordinary cars, aluminum or fiberglass for lightweight road cars, and carbon fiber for expensive performance builds."
+    }],
+    [/^bodyMaterials\.doors$/, {
+      meaning: "Sets the door material.",
+      effects: "Door material affects side body mass, safety/structure expectations, cost, and how complete the road-car shell feels.",
+      use: "Use steel or aluminum for road cars and carbon/composite doors only for high-end, race, or very lightweight builds."
+    }],
+    [/^bodyMaterials\.roof$/, {
+      meaning: "Sets the roof material.",
+      effects: "Roof material affects weight high in the chassis, center of gravity, rollover-structure believability, and cost.",
+      use: "Use steel/aluminum for normal cars and carbon fiber for builds where lowering upper-body mass is a deliberate choice."
+    }],
+    [/^chassisGeometry\.materials\.frame$/, {
+      meaning: "Sets the primary structural frame material.",
+      effects: "Frame material affects chassis mass, stiffness expectations, manufacturing cost, repairability, and era/class realism.",
+      use: "Use steel for most production or budget frames, aluminum for lightweight road/performance cars, and carbon/composite for expensive race or exotic structures."
+    }],
+    [/^chassisGeometry\.materials\.subframes$/, {
+      meaning: "Sets the material for front/rear subframes and bolt-on support structures.",
+      effects: "Subframe material changes local suspension and powertrain support mass, cost, and durability assumptions.",
+      use: "Use steel for rugged or cheap cars, aluminum for modern performance/luxury cars, and composites only for advanced race/exotic builds."
+    }],
+    [/^chassisGeometry\.materials\.bodyPanels$/, FIELD_READMES["bodyMaterials.panels"]],
+    [/^simulationExtended\.durability\.parts\.[^.]+\.materialBlend$/, {
+      meaning: "Defines a custom material recipe for this durability part when the preset material is not specific enough.",
+      effects: "The blend can change derived material density, cost, and durability assumptions for that exact part.",
+      use: "Use simple weighted recipes like chromoly steel:0.7, titanium alloy:0.3. Keep the materials and proportions believable for the component."
+    }],
+    [/^simulationExtended\.durability\.parts\.tireFront\.material$/, {
+      meaning: "Sets the front tire carcass construction material.",
+      effects: "Front carcass material changes front tire cost, durability assumptions, and construction character. It can also affect tire weight when the active tire model uses carcass density.",
+      use: "Use steel-belted radial for normal modern tires, aramid for expensive high-performance tires, nylon radial for lighter/simple tires, and bias-ply nylon for vintage or utility builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.tireRear\.material$/, {
+      meaning: "Sets the rear tire carcass construction material.",
+      effects: "Rear carcass material changes rear tire cost, durability assumptions, and traction-package realism. It matters more on high-power driven rear tires.",
+      use: "Use steel-belted radial for normal modern tires, aramid for premium performance tires, nylon radial for lighter/simple tires, and bias-ply nylon for vintage or drag-style builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.suspensionFront\.material$/, {
+      meaning: "Sets the material for front suspension arms, links, or strut hardware.",
+      effects: "Front suspension material changes front suspension mass, cost, strength assumptions, and unsprung/near-unsprung weight.",
+      use: "Use stamped or forged steel for cheap/rugged cars, forged aluminum for modern performance cars, and carbon or titanium only for expensive race builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.suspensionRear\.material$/, {
+      meaning: "Sets the material for rear suspension arms, links, or strut hardware.",
+      effects: "Rear suspension material changes rear suspension mass, cost, strength assumptions, and how believable the car is under traction and cornering loads.",
+      use: "Use steel for rugged/simple rear axles, forged aluminum for modern performance layouts, and carbon/titanium for high-budget race or exotic builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.clutch\.material$/, {
+      meaning: "Sets the clutch friction material.",
+      effects: "Clutch material changes clutch mass, cost, heat tolerance, torque capacity assumptions, and launch/shift durability.",
+      use: "Use organic material for normal street manuals, kevlar for stronger street use, ceramic/sintered metallic for race or high torque, and carbon-carbon for exotic racing clutches."
+    }],
+    [/^simulationExtended\.durability\.parts\.gearbox\.material$/, {
+      meaning: "Sets the gearbox gearset material.",
+      effects: "Gearbox material changes gearbox mass, cost, strength, and torque durability assumptions.",
+      use: "Use cast or forged steel for normal gearboxes, chromoly/case-hardened steel for performance, and titanium only for unusual lightweight race hardware."
+    }],
+    [/^simulationExtended\.durability\.parts\.differential\.material$/, {
+      meaning: "Sets the differential gear material.",
+      effects: "Differential material changes differential mass, cost, ring/pinion strength assumptions, and durability under launch or off-road shock loads.",
+      use: "Use forged or case-hardened steel for most performance cars, cast steel for lower-cost builds, and exotic materials only for specialized racing."
+    }],
+    [/^simulationExtended\.durability\.parts\.driveshaft\.material$/, {
+      meaning: "Sets the driveshaft tube material.",
+      effects: "Driveshaft material changes rotating mass, cost, torsional stiffness, and torque capacity.",
+      use: "Use steel/chromoly for rugged and affordable shafts, aluminum for lighter street shafts, carbon fiber for high-end performance, and titanium for rare race builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.axleFront\.material$/, {
+      meaning: "Sets front axle shaft material.",
+      effects: "Front axle material changes front half-shaft mass, cost, and torque/impact durability, especially on FWD and AWD cars.",
+      use: "Use forged or chromoly steel for driven front axles, lighter alloys only for special builds, and stronger materials for sticky tires or hard launches."
+    }],
+    [/^simulationExtended\.durability\.parts\.axleRear\.material$/, {
+      meaning: "Sets rear axle shaft material.",
+      effects: "Rear axle material changes rear half-shaft mass, cost, and durability under acceleration, curb strikes, and traction shock.",
+      use: "Use forged/chromoly steel for powerful RWD/AWD cars, simpler steel for low-power cars, and titanium only for expensive race builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.bearingFront\.material$/, {
+      meaning: "Sets front wheel bearing material.",
+      effects: "Front bearing material changes bearing mass, cost, rolling durability, heat tolerance, and suitability for high cornering loads.",
+      use: "Use hardened/tool steel for normal and performance cars, hybrid ceramic for expensive low-friction builds, and full ceramic only for specialized racing."
+    }],
+    [/^simulationExtended\.durability\.parts\.bearingRear\.material$/, {
+      meaning: "Sets rear wheel bearing material.",
+      effects: "Rear bearing material changes bearing mass, cost, durability, and driven-hub load capacity on RWD/AWD cars.",
+      use: "Use hardened steel for most cars, tool steel for heavy-duty/performance use, and ceramic options only for high-budget low-friction builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.brakeFront\.material$/, {
+      meaning: "Sets front brake disc material.",
+      effects: "Front brake disc material changes front brake mass, cost, heat capacity, fade resistance, and high-speed braking realism.",
+      use: "Use cast/high-carbon iron for most road cars, carbon-ceramic for high-end track-capable road cars, and carbon-carbon only for race cars."
+    }],
+    [/^simulationExtended\.durability\.parts\.brakeRear\.material$/, {
+      meaning: "Sets rear brake disc material.",
+      effects: "Rear brake disc material changes rear brake mass, cost, heat handling, and brake-balance realism.",
+      use: "Use iron/steel materials for normal cars and carbon-ceramic only when the whole brake package is high-end. Rear carbon-carbon belongs on race cars."
+    }],
+    [/^simulationExtended\.treadDrive\.driveGear\.material$/, {
+      meaning: "Sets the sprocket, idler, and running-gear material for a tracked drive system.",
+      effects: "Drive gear material changes tracked running-gear mass, cost, durability, and shock-load capacity when the vehicle uses treads.",
+      use: "Use forged/cast/chromoly steel for most tracked vehicles. Use aluminum or titanium only for lightweight experimental tracked builds."
+    }],
+    [/^simulationExtended\.treadDrive\.tread\.material$/, {
+      meaning: "Sets the continuous tread belt material.",
+      effects: "Tread material changes tread mass, cost, durability, and the plausibility of rubber-like, plastic, steel, or composite track behavior.",
+      use: "Use thermoplastic or nylon for light snow/utility tracks, steel for heavy tracked machines, and composites for expensive experimental builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.tire(?:Front|Rear)\.treadDepthMm$/, {
+      meaning: "Sets tread depth for this tire carcass.",
+      effects: "More tread depth adds tire mass and wear reserve. Less tread depth suits slicks or shaved track tires but reduces road/wet realism.",
+      use: "Use shallow values for slicks and race tires, moderate values for performance street tires, and deeper values for touring or utility tires."
+    }],
+    [/^simulationExtended\.durability\.parts\.suspension(?:Front|Rear)\.strutRodDiameterMm$/, {
+      meaning: "Sets the main suspension strut, arm, or rod diameter for this axle.",
+      effects: "Larger diameter improves part strength and durability but adds unsprung or suspension mass and material cost.",
+      use: "Use larger diameters for heavy, high-grip, off-road, or racing cars. Use smaller values for light cars and karts."
+    }],
+    [/^simulationExtended\.durability\.parts\.clutch\.discDiameterMm$/, {
+      meaning: "Sets clutch friction disc diameter.",
+      effects: "Larger discs handle more torque and heat but add rotating mass and clutch package size.",
+      use: "Increase disc diameter for high-torque engines or heavy vehicles. Keep it smaller for low-power lightweight builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.clutch\.discCount$/, {
+      meaning: "Sets how many friction discs the clutch uses.",
+      effects: "More discs increase torque capacity without only increasing diameter, but add cost, complexity, and sharper race-car behavior.",
+      use: "Use one disc for normal manuals, two for high-performance street/race clutches, and more only for serious competition or exotic builds."
+    }],
+    [/^simulationExtended\.durability\.parts\.gearbox\.gearFaceWidthMm$/, {
+      meaning: "Sets the width of gearbox gear teeth/faces.",
+      effects: "Wider gear faces improve torque capacity and durability but add gearbox mass, drag, and cost.",
+      use: "Use wider faces for high torque, racing, or heavy vehicles and narrower faces for small, light, low-power cars."
+    }],
+    [/^simulationExtended\.durability\.parts\.differential\.ringGearDiameterMm$/, {
+      meaning: "Sets differential ring gear diameter.",
+      effects: "Larger ring gears handle more torque and shock load but add driveline mass and housing size.",
+      use: "Use larger diameters for high-power RWD/AWD or off-road builds and smaller diameters for light, low-power vehicles."
+    }],
+    [/^simulationExtended\.durability\.parts\.driveshaft\.outerDiameterMm$/, {
+      meaning: "Sets driveshaft outside diameter.",
+      effects: "Larger diameter increases torsional stiffness and torque capacity, but adds rotating mass and packaging size.",
+      use: "Use larger diameters for long or high-torque driveshafts and smaller diameters for compact low-power drivetrains."
+    }],
+    [/^simulationExtended\.durability\.parts\.driveshaft\.wallThicknessMm$/, {
+      meaning: "Sets driveshaft tube wall thickness.",
+      effects: "Thicker walls improve strength and dent resistance but add rotating mass and material cost.",
+      use: "Use thin walls for lightweight race shafts and thicker walls for heavy-duty, off-road, or high-shock applications."
+    }],
+    [/^simulationExtended\.durability\.parts\.axle(?:Front|Rear)\.shaftDiameterMm$/, {
+      meaning: "Sets axle half-shaft diameter for this axle.",
+      effects: "Larger shafts handle more torque and impacts but add rotating/unsprung mass and cost.",
+      use: "Increase for driven axles, sticky tires, AWD launches, or off-road use. Keep non-driven/light axles smaller."
+    }],
+    [/^simulationExtended\.durability\.parts\.bearing(?:Front|Rear)\.boreDiameterMm$/, {
+      meaning: "Sets wheel bearing bore diameter for this axle.",
+      effects: "Larger bearing bores support larger hubs and loads but add bearing mass, hub size, and cost.",
+      use: "Use larger bores for heavy vehicles, wide tires, racing loads, or driven hubs."
+    }],
+    [/^simulationExtended\.durability\.parts\.bearing(?:Front|Rear)\.rollingElementDiameterMm$/, {
+      meaning: "Sets the diameter of the rolling elements inside the wheel bearing.",
+      effects: "Larger rolling elements improve load capacity and durability but increase bearing size, friction, mass, and cost.",
+      use: "Use larger elements for heavy or high-load vehicles and smaller values for light cars or karts."
+    }],
+    [/^simulationExtended\.durability\.parts\.brake(?:Front|Rear)\.discDiameterMm$/, {
+      meaning: "Sets brake disc diameter for this durability part.",
+      effects: "Larger discs improve brake torque and heat capacity but add rotating/unsprung mass and cost.",
+      use: "Size discs to vehicle mass, tire grip, and speed. Front discs are usually larger than rear discs."
+    }],
+    [/^simulationExtended\.durability\.parts\.brake(?:Front|Rear)\.discThicknessMm$/, {
+      meaning: "Sets brake disc thickness for this durability part.",
+      effects: "Thicker discs increase heat capacity and durability but add unsprung mass and can require larger calipers.",
+      use: "Use thicker discs for track, heavy, or high-speed cars and thinner discs for small or low-power vehicles."
+    }],
+    [/material/i, {
+      meaning: "Chooses the physical material used for this component or group of components.",
+      effects: "Material changes density, estimated part mass, material cost, and sometimes manufacturing cost. It can also change whether a part feels believable for the car's era and purpose.",
+      use: "Pick the closest real material instead of the lightest possible one. Cheap/basic cars usually use steel; performance cars often use aluminum or composites; exotic materials should be reserved for expensive or racing builds."
+    }]
+  ];
+
+  function specificInfoFor(path) {
+    const p = String(path || "");
+    if (FIELD_READMES[p]) return FIELD_READMES[p];
+    for (const [rx, info] of FIELD_PATTERNS) {
+      if (rx.test(p)) return info;
+    }
+    return null;
+  }
+  function meaningFor(path, label) {
+    const info = specificInfoFor(path);
+    if (info && info.meaning) return info.meaning;
+    const last = String(path || "").split(".").filter(Boolean).pop() || label;
+    return `${label} is a ${sectionName(path)} setting. Internally it is stored as ` +
+      `\`${path}\`. In plain terms, it controls ${titleCase(last).toLowerCase()} for that part of the car.`;
+  }
+  function effectsFor(cost, weight) {
+    if (cost && weight) return "Changing this field is detected as changing both estimated build cost and vehicle weight.";
+    if (cost) return "Changing this field is detected as changing estimated build cost. It did not measurably change vehicle weight in the current configuration.";
+    if (weight) return "Changing this field is detected as changing vehicle weight. It did not measurably change estimated build cost in the current configuration.";
+    return "Changing this field did not measurably change estimated cost or weight in the current configuration. It may still affect performance, packaging, handling, validation, sound, or which other fields become visible.";
+  }
+  function fieldEffectsFor(path, cost, weight) {
+    const info = specificInfoFor(path);
+    if (info && info.effects) return info.effects;
+    return effectsFor(cost, weight);
+  }
+  function useFor(path) {
+    const info = specificInfoFor(path);
+    if (info && info.use) return info.use;
+    const p = String(path || "");
+    if (/material/i.test(p)) return "Pick the closest real material. Material choices often influence mass, cost, durability, and how believable the finished car is.";
+    if (/rpm/i.test(p)) return "Use values that match the engine type. Higher RPM can increase performance potential, but should stay realistic for the selected design.";
+    if (/power|torque/i.test(p)) return "Use this to set the main output target. Extreme values can require supporting changes elsewhere in the powertrain and chassis.";
+    if (/length|width|height|wheelbase|trackWidth/i.test(p)) return "Use real-world dimensions when possible. Packaging and handling estimates depend heavily on these values.";
+    if (/tire|wheel/i.test(p)) return "Use realistic tire and wheel values. These can change grip, gearing feel, rotating mass, and cost.";
+    if (/brake/i.test(p)) return "Use brake values that match the vehicle's speed and mass. Undersized brakes can make the model less believable.";
+    return "Change one field at a time, then watch the mass/cost breakdown and validation messages before moving on.";
+  }
+  const params = new URLSearchParams(location.search || "");
+  const field = params.get("field") || "";
+  const label = params.get("label") || titleCase(field.split(".").pop() || "Field");
+  const cost = params.get("cost") === "1";
+  const weight = params.get("weight") === "1";
+  document.getElementById("fieldTitle").textContent = label;
+  document.getElementById("fieldPath").textContent = field;
+  document.getElementById("fieldMeaning").textContent = meaningFor(field, label);
+  document.getElementById("fieldEffects").textContent = fieldEffectsFor(field, cost, weight);
+  document.getElementById("fieldUse").textContent = useFor(field);
+  document.getElementById("costFlag").classList.toggle("on", cost);
+  document.getElementById("costBox").checked = cost;
+  document.getElementById("weightFlag").classList.toggle("on", weight);
+  document.getElementById("weightBox").checked = weight;
+</script>
+</body>
+</html>

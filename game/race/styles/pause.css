@@ -1,0 +1,86 @@
+#pause-menu{
+	position:absolute;
+	display:none;
+	width:600px;
+	height:375px;
+    padding: 25px 50px;
+    top: 0;
+    left: 0;
+    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.6);
+}
+.menu-header{
+    width: 100%;
+    height: 30%;
+    display: flex;
+    color: white;
+}
+.menu-content{
+    flex: 70%;
+    background: #050505;
+    border: 1px solid #552020;
+}
+.menu-header-img{
+    flex: 20%;
+    overflow: hidden;
+    max-height: 100px;
+}
+.mt-select-cont{
+    flex: 20%;
+}
+select.mt-select-cont{
+    width: 180px;
+    background-position: 94% center;
+    margin-top: 50px;
+}
+.paused-title{
+    display: inline-block;
+    flex: 20%;
+    font-family: 'Press Start 2P', 'Ubuntu', sans-serif;
+    font-size: 14px;
+}
+.menu-body{
+    width: 100%;
+    height: 70%;
+    display: flex;
+}
+.menu-buttons{
+    flex: 20%;
+}
+.menu-button{
+    width: 100%;
+    height: 30px;
+    background: #060606;
+    color: white;
+    border: 1px solid #552020;
+    font-family: 'Press Start 2P', 'Ubuntu', sans-serif;
+    font-size: 8px;
+}
+.menu-button:hover{
+    background: #120707;
+}
+.menu-button.active{
+    border-color: #cc4b4b;
+    background: #160707;
+    color: white;
+}
+
+.menu{
+    height: 100%;
+    overflow-y: scroll;
+}
+
+#user-rank{
+    text-align: center; 
+    color: white;
+}
+.mt-select-info{
+    display: inline-block;
+    text-align: center;
+    background: black;
+    color: white;
+    width: 90%;
+    margin-left: 5%;
+    border: 1px solid #552020;
+    font-size: 8px;
+}

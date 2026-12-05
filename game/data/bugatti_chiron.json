@@ -1,0 +1,454 @@
+{
+  "carId": "bugatti_chiron",
+  "displayName": "Bugatti Chiron",
+  "status": "complete_v1",
+  "unitsVersion": "SI",
+  "lastUpdated": "2026-02-28",
+  "identity": {
+    "modelYearsRepresented": "2016+ Chiron base model",
+    "exactVariant": "Bugatti Chiron (coupe, base road car)",
+    "engineFamily": "8.0L quad-turbo W16 (8.6:1 compression)",
+    "transmission": "7-speed dual-clutch automatic",
+    "drivetrainLayout": "Permanent AWD with rear controlled differential lock",
+    "tireSetFrontRear": "Michelin Pilot Sport Cup 2 BG: 285/30 R20 (front), 355/25 R21 (rear)"
+  },
+  "engine": {
+    "configuration": {
+      "cylinders": 16,
+      "layout": "W16",
+      "bankAngleDeg": null,
+      "valvetrain": "DOHC, 4 valves/cylinder",
+      "vvtVvl": "Intake and exhaust variable camshaft timing"
+    },
+    "displacementL": 7.993,
+    "boreMm": 86.0,
+    "strokeMm": 86.0,
+    "rodLengthMm": null,
+    "compressionRatio": 8.6,
+    "induction": {
+      "type": "quad turbo",
+      "turboCount": 4,
+      "boostControlNotes": "2-stage turbocharging; first 2 turbos active at low rpm, all 4 active by ~3800 rpm",
+      "maxBoostBarGauge": null,
+      "intercooler": "water/air intercooling"
+    },
+    "exhaust": {
+      "system": "Performance Resonated",
+      "material": "inconel",
+      "pipeCount": 4,
+      "pipeOuterDiameterMm": 70,
+      "wallThicknessMm": 1.2,
+      "totalLengthM": 5.4,
+      "mufflerVolumeL": 34,
+      "depth01": 1.2,
+      "ring01": 0.9,
+      "space01": 0.8
+    },
+    "fuel": {
+      "type": "gasoline",
+      "octaneRequirement": "min 98 RON"
+    },
+    "powerTorque": {
+      "peakPowerKw": 1103.0,
+      "peakPowerPs": 1500.0,
+      "peakPowerRpm": 6700.0,
+      "peakTorqueNm": 1600.0,
+      "peakTorqueRpmStart": 2000.0,
+      "peakTorqueRpmEnd": 6000.0
+    },
+    "idleRpm": 900.0,
+    "redlineRpm": 6700.0,
+    "limiterRpm": 6700.0,
+    "throttleBehaviorNotes": "Electronic throttle; no public OEM pedal map",
+    "manufacturing": {
+      "toleranceGrade": "Hypercar"
+    },
+    "rotationalInertiaProxy": {
+      "engineInertiaKgM2": 0.75,
+      "confidence": "Estimated"
+    },
+    "coolingConstraints": "High-capacity cooling package; no public steady-state heat rejection map"
+  },
+  "transmissionDriveline": {
+    "driveType": "AWD",
+    "gearCount": 7,
+    "gearRatios": [
+      3.12,
+      1.87,
+      1.40,
+      1.08,
+      0.88,
+      0.72,
+      0.67
+    ],
+    "finalDriveRatio": 3.20,
+    "reverseRatio": null,
+    "neutralBehavior": "engine free-revs with driveline disconnected",
+    "shiftTimeSeconds": 0.18,
+    "clutchType": "wet multi-plate dual-clutch",
+    "differentials": {
+      "front": "open/limited behavior not publicly specified",
+      "center": "active AWD coupling, variable torque split",
+      "rear": "controlled inter-wheel lock differential"
+    },
+    "awdTorqueSplit": {
+      "staticSplit": null,
+      "activeRange": "unknown public value"
+    },
+    "drivelineEfficiency01": 0.89,
+    "derivationNotes": "Gear ratios and final drive are fitted to published per-gear speed table at 6700 rpm using rear tire rolling radius estimate.",
+    "publishedSpeedByGearKphAt6700": [
+      90,
+      150,
+      200,
+      260,
+      320,
+      390,
+      420
+    ],
+    "transmissionType": "dct"
+  },
+  "chassisGeometry": {
+    "mass": {
+      "dinEmptyKg": 1995.0,
+      "raceMassKg": null,
+      "fuelStateContext": "DIN empty weight"
+    },
+    "weightDistributionFrontRear": {
+      "frontFrac": 0.44,
+      "rearFrac": 0.56,
+      "confidence": "Estimated"
+    },
+    "wheelbaseM": 2.711,
+    "trackWidthFrontM": 1.749,
+    "trackWidthRearM": 1.661,
+    "trackWidthAverageM": 1.705,
+    "bodyInstalled01": 1,
+    "dimensions": {
+      "lengthM": 4.544,
+      "widthM": 2.038,
+      "heightM": 1.212,
+      "avgPanelThicknessMm": 1.4,
+      "frameSectionThicknessMm": 3.0,
+      "subframeSectionThicknessMm": 2.8
+    },
+    "materials": {
+      "frame": "carbon fiber composite",
+      "subframes": "carbon fiber composite",
+      "bodyPanels": "carbon fiber composite"
+    },
+    "cgHeightM": 0.48,
+    "yawInertiaKgM2": 3700.0,
+    "steeringRatio": 13.0,
+    "maxSteeringWheelAngleDeg": null,
+    "maxRoadWheelAngleDeg": 34.0,
+    "ackermannNotes": "No OEM Ackermann map published",
+    "suspension": {
+      "frontType": "double wishbone",
+      "rearType": "double wishbone",
+      "springRates": null,
+      "arbData": null,
+      "damperData": null
+    }
+  },
+  "bodyMaterials": {
+    "panels": "carbon fiber composite",
+    "hood": "carbon fiber composite",
+    "doors": "carbon fiber composite",
+    "roof": "carbon fiber composite"
+  },
+  "tiresWheels": {
+    "front": {
+      "size": "285/30 R20",
+      "serviceDescription": "99Y",
+      "loadIndex": 99,
+      "speedRating": "Y",
+      "sectionWidthMm": 285.0,
+      "aspectRatio": 0.30,
+      "rimIn": 20.0,
+      "loadedRadiusM": 0.341,
+      "effectiveRadiusM": 0.350,
+      "coldPressureBar": 2.8,
+      "highSpeedPressureBar": 3.0
+    },
+    "rear": {
+      "size": "355/25 R21",
+      "serviceDescription": "107Y",
+      "loadIndex": 107,
+      "speedRating": "Y",
+      "sectionWidthMm": 355.0,
+      "aspectRatio": 0.25,
+      "rimIn": 21.0,
+      "loadedRadiusM": 0.348,
+      "effectiveRadiusM": 0.355,
+      "coldPressureBar": 2.8,
+      "highSpeedPressureBar": 3.0
+    },
+    "tireModel": "Michelin Pilot Sport Cup 2 (Bugatti BG OE marking)",
+    "tireType": "ultra-high-performance street",
+    "compoundClass": "Michelin Cup 2 family (BG-specific OEM tune)",
+    "operatingTemperatureWindowC": null,
+    "loadIndex": "front 99 / rear 107",
+    "speedRating": "Y",
+    "muPeakDry": 1.22,
+    "muPeakWet": 0.85,
+    "frictionModelNotes": "Use load-sensitive combined-slip model per tire, no hard yaw caps.",
+    "wheels": {
+      "material": "forged aluminum"
+    }
+  },
+  "aero": {
+    "dragCoefficientCd": 0.35,
+    "liftCoefficientClFront": 0.08,
+    "liftCoefficientClRear": -0.08,
+    "frontalAreaM2": null,
+    "cdA": 0.70,
+    "downforceCdA": 0.53,
+    "activeAero": {
+      "modes": [
+        "EB mode",
+        "Autobahn mode",
+        "Handling mode",
+        "Top speed mode",
+        "Airbrake"
+      ],
+      "speedThresholdsMps": null
+    },
+    "notes": "Mode-dependent coefficients are not publicly tabulated by OEM."
+  },
+  "brakes": {
+    "stopping": {
+      "distance100to0KphM": 31.4,
+      "distance200to0KphM": 124.4,
+      "distance300to0KphM": 289.0,
+      "distance400to0KphM": 491.0
+    },
+    "hardware": {
+      "frontDiscMm": 420.0,
+      "rearDiscMm": 400.0,
+      "discType": "carbon-ceramic",
+      "frontCaliperPistons": 8,
+      "rearCaliperPistons": 6
+    },
+    "absStrategyNotes": "High-performance multi-channel ABS; exact software map not public",
+    "brakeBiasFront": 0.58
+  },
+  "electronics": {
+    "tractionControl": "multi-mode stability/traction integration; exact wheel-torque allocation map not public",
+    "launchControl": "present",
+    "stabilityControl": "present",
+    "torqueManagement": "present",
+    "shiftProtectionLogic": "present; exact thresholds not public"
+  },
+  "simulationExtended": {
+    "chassis": {
+      "structureType": "unibody",
+      "reinforcement01": 1.2,
+      "carbonFiberNotes": "Carbon fiber is represented as the dominant structural and body material: monocoque/backbone, body skin/panels, and rear subframe are carbon-fiber composite in public Bugatti descriptions."
+    },
+    "interior": {
+      "trimLevel": "luxury",
+      "seatType": "luxury sport bucket",
+      "seatCount": 2,
+      "soundDeadening01": 0.75,
+      "infotainment01": 0.65,
+      "safetyEquipmentLevel": "road"
+    },
+    "fluids": {
+      "profile": "auto-road",
+      "fuelFill01": 1,
+      "oilFill01": 1,
+      "coolantFill01": 1,
+      "serviceFill01": 1,
+      "coolingSystemInstalled01": 1,
+      "auxiliaryFluidsKg": 0
+    },
+    "durability": {
+      "parts": {
+        "tireFront": {
+          "material": "aramid reinforced radial",
+          "materialBlend": "",
+          "treadDepthMm": 6.5
+        },
+        "tireRear": {
+          "material": "aramid reinforced radial",
+          "materialBlend": "",
+          "treadDepthMm": 6.5
+        },
+        "suspensionFront": {
+          "material": "forged aluminum",
+          "materialBlend": "",
+          "strutRodDiameterMm": 28
+        },
+        "suspensionRear": {
+          "material": "forged aluminum",
+          "materialBlend": "",
+          "strutRodDiameterMm": 30
+        },
+        "clutch": {
+          "material": "kevlar friction composite",
+          "materialBlend": "",
+          "discDiameterMm": 260,
+          "discCount": 2
+        },
+        "gearbox": {
+          "material": "case-hardened steel",
+          "materialBlend": "",
+          "gearFaceWidthMm": 34
+        },
+        "differential": {
+          "material": "case-hardened steel",
+          "materialBlend": "",
+          "ringGearDiameterMm": 245
+        },
+        "driveshaft": {
+          "material": "chromoly steel",
+          "materialBlend": "",
+          "outerDiameterMm": 84,
+          "wallThicknessMm": 4.2
+        },
+        "axleFront": {
+          "material": "forged steel",
+          "materialBlend": "",
+          "shaftDiameterMm": 36
+        },
+        "axleRear": {
+          "material": "forged steel",
+          "materialBlend": "",
+          "shaftDiameterMm": 40
+        },
+        "bearingFront": {
+          "material": "hardened steel",
+          "materialBlend": "",
+          "boreDiameterMm": 48,
+          "rollingElementDiameterMm": 10
+        },
+        "bearingRear": {
+          "material": "hardened steel",
+          "materialBlend": "",
+          "boreDiameterMm": 52,
+          "rollingElementDiameterMm": 11
+        },
+        "brakeFront": {
+          "material": "carbon-ceramic",
+          "materialBlend": "",
+          "discDiameterMm": 420,
+          "discThicknessMm": 40
+        },
+        "brakeRear": {
+          "material": "carbon-ceramic",
+          "materialBlend": "",
+          "discDiameterMm": 400,
+          "discThicknessMm": 38
+        }
+      }
+    }
+  },
+  "performanceValidation": {
+    "zeroTo100KphS": 2.4,
+    "zeroTo200KphS": 6.1,
+    "zeroTo300KphS": 13.1,
+    "topSpeedKph": 420.0,
+    "quarterMileEtS": null,
+    "quarterMileTrapKph": null,
+    "skidpadG": null,
+    "slalomBenchmark": null
+  },
+  "sources": [
+    {
+      "url": "https://bugatti-newsroom.imgix.net/66703700d9bf8f4b7ce9211c/211122_BU_Chiron%20ENG.pdf",
+      "sourceType": "OEM",
+      "publicationDate": "2021-11-22",
+      "regionSpec": "Global Chiron press kit",
+      "factsUsed": [
+        "engine displacement, bore, stroke, compression, valvetrain and VVT",
+        "1500 PS @ 6700 rpm and 1600 Nm (2000-6000 rpm)",
+        "turbo staging around 3800 rpm and water/air intercooling",
+        "7-speed gearbox, AWD, rear diff controlled lock",
+        "mass, wheelbase, tracks, tires, pressures",
+        "Cd and front/rear Cl values by mode mention",
+        "brake dimensions and piston counts",
+        "0-100/0-200/0-300 and 420 km/h top speed",
+        "per-gear speed values at 6700 rpm"
+      ],
+      "confidence": "Measured"
+    },
+    {
+      "url": "https://www.michelin.com/en/press-releases/bugatti-chooses-michelin-for-its-chiron/",
+      "sourceType": "OEM supplier press release",
+      "publicationDate": "2016-03-01",
+      "regionSpec": "Global",
+      "factsUsed": [
+        "Chiron uses Michelin custom tires with BG-specific tuning",
+        "front 285/30 R20 and rear 355/25 R21 sizes"
+      ],
+      "confidence": "Measured"
+    },
+    {
+      "url": "https://newsroom.bugatti.com/press-releases/the-bugatti-chiron",
+      "sourceType": "OEM",
+      "publicationDate": "2016-03-01",
+      "regionSpec": "Global launch press release",
+      "factsUsed": [
+        "overview confirmation of 8.0L quad-turbo W16, AWD, 7-speed DSG",
+        "launch performance summary and braking narrative"
+      ],
+      "confidence": "Measured"
+    },
+    {
+      "url": "https://newsroom.bugatti.com/en/press-releases/the-intricate-savoir-faire-in-carbon-fiber-at-bugatti",
+      "sourceType": "OEM",
+      "publicationDate": "2023-09-07",
+      "regionSpec": "Bugatti carbon fiber manufacturing overview",
+      "factsUsed": [
+        "carbon fiber is the most abundant material in a Bugatti",
+        "carbon fiber is used in the monocoque",
+        "Bugatti bodywork is shaped from carbon fiber"
+      ],
+      "confidence": "Measured"
+    },
+    {
+      "url": "https://www.audrainautomuseum.org/colors-the-cars-of-summer/2019-bugatti-chiron-sport-sky-view",
+      "sourceType": "Museum vehicle description",
+      "publicationDate": "2024-05-24",
+      "regionSpec": "2019 Chiron Sport Sky View description",
+      "factsUsed": [
+        "Chiron backbone is a carbon-fiber monocoque",
+        "Chiron uses a carbon-fiber rear subframe"
+      ],
+      "confidence": "Reported"
+    }
+  ],
+  "assumptionsAndDerived": [
+    {
+      "field": "gearRatios and finalDriveRatio",
+      "value": "3.12, 1.87, 1.40, 1.08, 0.88, 0.72, 0.67 with final drive 3.20",
+      "method": "fit to published per-gear speed at 6700 rpm using rear tire radius estimate",
+      "confidence": "Derived"
+    },
+    {
+      "field": "weightDistributionFrontRear",
+      "value": "0.44 / 0.56",
+      "method": "mid-engine AWD hypercar estimate aligned to handling behavior",
+      "confidence": "Estimated"
+    },
+    {
+      "field": "yawInertiaKgM2",
+      "value": 3700.0,
+      "method": "geometry + mass proxy tuned to realistic transient response",
+      "confidence": "Estimated"
+    },
+    {
+      "field": "cdA and downforceCdA",
+      "value": "0.70 and 0.53",
+      "method": "mapped from OEM Cd/Cl indications and simulator calibration",
+      "confidence": "Derived"
+    }
+  ],
+  "openUnknowns": [
+    "OEM public data does not provide detailed shift-time map or clutch torque capacity",
+    "OEM public data does not provide full tire mu-vs-slip curves",
+    "OEM public data does not provide ECU/TC/ABS calibration tables",
+    "Independent measured skidpad and quarter-mile targets still needed"
+  ]
+}

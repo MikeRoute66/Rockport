@@ -1,0 +1,16 @@
+[
+  {
+    "displayName": "Bugatti Chiron",
+    "engineKind": "BUGATTI_CHIRON_W16",
+    "startX": 9000.0,
+    "startY": 3600.0,
+    "startHeadingRad": 0.0
+  },
+  {
+    "displayName": "Toyota Corolla",
+    "engineKind": "TOYOTA_M20A_FKS",
+    "startX": 9000.0,
+    "startY": 3600.0,
+    "startHeadingRad": 0.0
+  }
+]

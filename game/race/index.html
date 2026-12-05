@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<head>
+	<title>Rockport</title>
+    <link rel="icon" href="../assets/images/icon128.png">
+	<link href="../assets/fonts/fonts.css" rel="stylesheet">
+	<link rel="stylesheet" href="styles/popup.css">
+	<link rel="stylesheet" href="styles/pause.css">
+	<link rel="stylesheet" href="styles/table.css">
+		<link rel="stylesheet" href="styles/loader.css">
+		<style>
+			html,
+			body {
+				margin: 0;
+				width: 100%;
+				height: 100%;
+				overflow: hidden;
+				background: #000;
+				overscroll-behavior: none;
+			}
+			body {
+				position: fixed;
+				inset: 0;
+			}
+			#pause-menu,
+			#pause-menu .menu-header,
+		#pause-menu .menu-body,
+		#pause-menu .menu-content,
+		#pause-menu .menu,
+		#pause-menu .menu-buttons,
+		#pause-menu .menu-button,
+		#pause-menu .mt-select-info,
+		#pause-menu #mleaderboard,
+		#pause-menu #mcustoms,
+		#pause-menu #moverall,
+		#pause-menu #msettings,
+		#pause-menu #mcontrols,
+		#pause-menu #mabout {
+			background-color: #050505 !important;
+			color: #ffffff !important;
+			font-size: 9px;
+		}
+		#pause-menu {
+			position: fixed !important;
+			top: 0 !important;
+			left: 0 !important;
+			width: 700px !important;
+			height: 420px !important;
+			box-sizing: border-box;
+			padding: 25px 50px 20px !important;
+			transform-origin: top left;
+			background: rgba(0, 0, 0, 0.78) !important;
+			backdrop-filter: blur(4px);
+		}
+		#pause-menu .menu-header-img,
+		#pause-menu #track-img,
+		#pause-menu #model-img {
+			border: 1px solid #552020;
+			box-shadow: 0 0 0 1px rgba(204, 75, 75, 0.08);
+		}
+		#pause-menu .menu-buttons {
+			border: 1px solid #552020;
+		}
+		#pause-menu .menu-button {
+			border: 1px solid #552020;
+			border-left: 0;
+			border-right: 0;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			font-family: 'Press Start 2P', 'Ubuntu', sans-serif;
+			font-size: 8px;
+		}
+		#pause-menu .menu-button.active {
+			background: #160707 !important;
+			border-color: #cc4b4b !important;
+		}
+		#pause-menu select,
+		#pause-menu input,
+		#pause-menu textarea {
+			background: #000 !important;
+			color: #fff !important;
+			border: 1px solid #552020 !important;
+		}
+		#pause-menu table {
+			width: 95%;
+			margin: 10px auto;
+			border-collapse: collapse;
+			border-spacing: 0;
+			background: #000 !important;
+		}
+		#pause-menu th,
+		#pause-menu td {
+			background: #000 !important;
+			color: #fff !important;
+			border: 2px solid #552020 !important;
+			height: 30px;
+			padding: 4px 6px;
+			font-size: 9px;
+			line-height: 1.1;
+			box-sizing: border-box;
+		}
+		#pause-menu th {
+			background: #111 !important;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+		#pause-menu .menu-content,
+		#pause-menu .menu {
+			box-shadow: inset 0 0 0 1px rgba(204, 75, 75, 0.08);
+		}
+		#pause-menu .mt-select-info,
+		#pause-menu #custom-class-label {
+			border: 1px solid #552020;
+			color: #e0e0e0 !important;
+			font-size: 8px;
+		}
+		#pause-menu #user-info-name {
+			background: #050505 !important;
+			color: #fff !important;
+			border: 1px solid #552020 !important;
+		}
+		#pause-menu #mleaderboard,
+		#pause-menu #mcustoms,
+		#pause-menu #moverall,
+		#pause-menu #msettings,
+		#pause-menu #mcontrols,
+		#pause-menu #mabout {
+			padding: 6px;
+		}
+		#pause-menu h1,
+		#pause-menu h2,
+		#pause-menu h3,
+		#pause-menu .paused-title {
+			font-size: 14px;
+		}
+		#pause-menu #moverall p,
+		#pause-menu #mcontrols td,
+		#pause-menu #msettings td {
+			color: #fff !important;
+		}
+		#main-menu,
+		#career-page,
+		#standalone-page {
+			position: absolute;
+			inset: 0;
+			display: none;
+			background: #000;
+			color: #fff;
+			font-family: 'Press Start 2P', 'Ubuntu', sans-serif;
+			z-index: 20;
+		}
+		#standalone-page {
+			overflow-y: auto;
+		}
+		.arcade-menu-shell {
+			width: 100%;
+			height: 100%;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			box-sizing: border-box;
+			padding: 28px;
+		}
+		.arcade-title {
+			margin: 0 0 26px;
+			color: #f7f7f7;
+			font-size: 20px;
+			line-height: 1.4;
+			text-align: center;
+			text-shadow: 0 0 8px #cc4b4b;
+		}
+		.arcade-options {
+			display: grid;
+			gap: 8px;
+			width: min(320px, 78vw);
+		}
+		.arcade-button {
+			min-height: 34px;
+			border: 1px solid #552020;
+			background: #050505;
+			color: #fff;
+			font-family: 'Press Start 2P', 'Ubuntu', sans-serif;
+			font-size: 10px;
+			line-height: 1.2;
+			text-transform: uppercase;
+			cursor: pointer;
+		}
+		.arcade-button:hover,
+		.arcade-button:focus {
+			background: #160707;
+			border-color: #cc4b4b;
+			outline: none;
+		}
+		.arcade-back {
+			position: absolute;
+			top: 14px;
+			left: 14px;
+			width: auto;
+			padding: 9px 12px;
+			z-index: 21;
+		}
+		#standalone-title {
+			margin: 18px 72px 12px;
+			font-size: 16px;
+			line-height: 1.3;
+			text-align: center;
+			text-shadow: 0 0 8px #cc4b4b;
+		}
+		#standalone-content {
+			min-height: calc(100% - 56px);
+			border-top: 1px solid #552020;
+			background: #050505;
+			box-sizing: border-box;
+			padding: 10px;
+		}
+		#standalone-content .menu {
+			height: auto;
+			min-height: 100%;
+			overflow: visible;
+			box-shadow: none;
+		}
+		#main-menu-button {
+			margin-left: 6px;
+			color: white;
+			outline: none;
+			border: 1px solid #552020;
+			background: #000;
+			font-family: 'Press Start 2P', 'Ubuntu', sans-serif;
+			font-size: 8px;
+			cursor: pointer;
+		}
+		#main-menu-button:hover {
+			background: #160707;
+			border-color: #cc4b4b;
+		}
+		#quick-race-frame {
+			position: fixed;
+			inset: 0 auto auto 0;
+			width: 700px;
+			height: 420px;
+			background: #000;
+			overflow: hidden;
+			transform-origin: top left;
+		}
+		body.quick-race-active #quick-race-frame {
+			display: block;
+		}
+		body:not(.quick-race-active) #quick-race-frame {
+			display: none;
+		}
+		#quick-race-frame canvas {
+			position: absolute;
+			margin: 0;
+		}
+		#quick-race-frame #ctx {
+			top: 0;
+			left: 0;
+		}
+		#quick-race-frame #ctx2 {
+			position: absolute !important;
+			top: 330px !important;
+			left: 5px !important;
+			border: 1px solid #552020 !important;
+		}
+		#quick-race-frame #pause-button {
+			position: absolute;
+			top: 10px;
+			right: 10px;
+		}
+	</style>
+	<!--<script src="../assets/vendor/jquery.js"></script>-->
+	<!--<script src="../assets/vendor/aes.js"></script>-->
+</head>
+	<body>
+
+<div id="quick-race-frame">
+	<div id="game-cover">
+		<img src="../assets/images/icon128.png">
+	</div>
+	<canvas id="ctx" width="700" height="420"></canvas>
+	<canvas id="ctx2" width="140" height="84" style="position:absolute;top:330px;left:5px;border:1px solid #552020;"></canvas>
+	<img src="../assets/images/pause.png" id="pause-button">
+</div>
+<!--<p id="helper" style="position: absolute; top: 300px; left: 300px; background:white;"></p>-->
+<div id="login-modal" style="display: none;">
+	<div class="login">
+		<h1>Login</h1>
+		<input type="text" placeholder="Username" id="login-username">
+		<input type="password" placeholder="Password" id="login-password">
+		<div style="width: 60%; margin: auto;">
+			<span id="go-to-signup">Sign Up</span>
+			<span id="submit-login" class="with-background">Login</span>
+			<span class="stay-offline">Stay Offline</span>
+		</div>
+		<a id="forgot-password">Forgot Password</a>
+	</div>
+</div>
+<div id="signup-modal" style="display: none;">
+	<div class="login">
+		<h1>Sign Up<button id="signup-information">?</button></h1>
+		<input type="text" placeholder="Username" id="signup-username">
+		<input type="password" placeholder="Password" id="signup-password">
+		<input type="password" placeholder="Confirm Password" id="signup-cpassword">
+		<input type="text" placeholder="Email (optional)" id="signup-email">
+		<div style="width: 60%; margin: auto;">
+			<span id="go-to-login">Login</span>
+			<span id="submit-signup" class="with-background">Sign Up</span>
+			<span class="stay-offline">Stay Offline</span>
+		</div>
+		<a>Forgot Password (Coming Soon)</a>
+	</div>
+</div>
+<div id="main-menu">
+	<div class="arcade-menu-shell">
+		<h1 class="arcade-title">Rockport</h1>
+		<div class="arcade-options">
+			<button class="arcade-button" id="main-career" disabled title="Not available in this alpha">Career</button>
+			<button class="arcade-button" id="main-quick-race">Quick Race</button>
+			<button class="arcade-button" id="main-car-sandbox">Car Sandbox</button>
+			<button class="arcade-button" id="main-track-editor">Track Editor</button>
+			<button class="arcade-button" id="main-replays" type="button">Replays</button>
+			<button class="arcade-button" id="main-controls">Controls</button>
+			<button class="arcade-button" id="main-settings">Settings</button>
+			<button class="arcade-button" id="main-about">About</button>
+			<button class="arcade-button" id="main-quit">Quit</button>
+		</div>
+	</div>
+</div>
+<div id="career-page">
+	<button class="arcade-button arcade-back" id="career-back">Back</button>
+</div>
+<div id="standalone-page">
+	<button class="arcade-button arcade-back" id="standalone-back">Back</button>
+	<h1 id="standalone-title"></h1>
+	<div id="standalone-content"></div>
+</div>
+<div id="pause-menu">
+
+	<div class="menu-header">
+		<h1 class="paused-title">Quick Race<button id="resume-button">Resume</button><button id="main-menu-button">Menu</button></h1>
+		<img class="menu-header-img" id="track-img" src="../assets/images/track1.jpg">
+		<div class="mt-select-cont">
+			<select id="track-select"></select>
+			<div class="mt-select-info" id="track-info">
+				Difficulty: Easy
+			</div>
+		</div>
+		<img class="menu-header-img" id="model-img" src="../assets/images/realcar/F1.jpg">
+		<div class="mt-select-cont">
+			<select id="model-select"></select>
+			<div class="mt-select-info" id="model-info">
+				Top Speed: 100km/h
+				Acceleration: 4
+				Turning: 10
+			</div>
+		</div>
+	</div>
+		<div class="menu-body">
+			<div class="menu-buttons">
+				<button class="menu-button active" id="bleaderboard">Leaderboard</button>
+				<button class="menu-button" id="bcustoms">Customs Leaderboard</button>
+				<button class="menu-button" id="boverall">Overall</button>
+				<!--<button class="menu-button" id="buser-search">User Search</button>-->
+		</div>
+		<div class="menu-content">
+			<div class="menu" id="loader">
+				<div class="loader-animation"><div></div><div></div><div></div></div>
+			</div>
+			<div class="menu" id="mleaderboard">
+				<table width="95%">
+					<tr>
+						<th>Pos</th>
+						<th>Username</th>
+						<th>Time</th>
+					</tr>
+					<tr>
+						<td>1</td>
+						<td id="lbu1">Leaderboard couldn't load</td>
+						<td id="lbt1"></td>
+					</tr>
+					<tr>
+						<td>2</td>
+						<td id="lbu2"></td>
+						<td id="lbt2"></td>
+					</tr>
+					<tr>
+						<td>3</td>
+						<td id="lbu3"></td>
+						<td id="lbt3"></td>
+					</tr>
+					<tr>
+						<td>4</td>
+						<td id="lbu4"></td>
+						<td id="lbt4"></td>
+					</tr>
+					<tr>
+						<td>5</td>
+						<td id="lbu5"></td>
+						<td id="lbt5"></td>
+					</tr>
+					<tr>
+						<td>6</td>
+						<td id="lbu6"></td>
+						<td id="lbt6"></td>
+					</tr>
+					<tr>
+						<td>7</td>
+						<td id="lbu7"></td>
+						<td id="lbt7"></td>
+					</tr>
+					<tr>
+						<td>8</td>
+						<td id="lbu8"></td>
+						<td id="lbt8"></td>
+					</tr>
+					<tr>
+						<td>9</td>
+						<td id="lbu9"></td>
+						<td id="lbt9"></td>
+					</tr>
+					<tr>
+						<td>10</td>
+						<td id="lbu10"></td>
+						<td id="lbt10"></td>
+					</tr>
+				</table>
+			</div>
+			<div class="menu" id="mcustoms">
+				<div id="custom-class-label" style="margin: 0 0 8px 12px; font-weight: 700; color: #c0c0c0;">Weight Class: Mid-Size (1001-1600 kg)</div>
+				<table width="95%">
+					<tr>
+						<th>Pos</th>
+						<th>Username</th>
+						<th>Time</th>
+					</tr>
+					<tr>
+						<td>1</td>
+						<td id="clbu1">Leaderboard couldn't load</td>
+						<td id="clbt1"></td>
+					</tr>
+					<tr>
+						<td>2</td>
+						<td id="clbu2"></td>
+						<td id="clbt2"></td>
+					</tr>
+					<tr>
+						<td>3</td>
+						<td id="clbu3"></td>
+						<td id="clbt3"></td>
+					</tr>
+					<tr>
+						<td>4</td>
+						<td id="clbu4"></td>
+						<td id="clbt4"></td>
+					</tr>
+					<tr>
+						<td>5</td>
+						<td id="clbu5"></td>
+						<td id="clbt5"></td>
+					</tr>
+					<tr>
+						<td>6</td>
+						<td id="clbu6"></td>
+						<td id="clbt6"></td>
+					</tr>
+					<tr>
+						<td>7</td>
+						<td id="clbu7"></td>
+						<td id="clbt7"></td>
+					</tr>
+					<tr>
+						<td>8</td>
+						<td id="clbu8"></td>
+						<td id="clbt8"></td>
+					</tr>
+					<tr>
+						<td>9</td>
+						<td id="clbu9"></td>
+						<td id="clbt9"></td>
+					</tr>
+					<tr>
+						<td>10</td>
+						<td id="clbu10"></td>
+						<td id="clbt10"></td>
+					</tr>
+				</table>
+			</div>
+			<div class="menu" id="moverall" style="overflow-y: scroll;">
+				<h1 id="user-info-name" style="text-align: center; background: #050505; color: white; padding: 1vw; border: 1px solid #552020;">You Are Offline</h1>
+				<p id="user-rank"></p>
+			</div>
+			<div class="menu" id="msettings">
+				<table style="font-size: 12px;">
+					<!--
+					<tr>
+						<td>Cur. best ghost:</td>
+						<td><textarea id="bghost"></textarea></td>
+					</tr>
+					<tr>
+						<td>Prev. lap ghost:</td>
+						<td><textarea id="pghost"></textarea></td>
+					</tr>
+					<tr>
+						<td>Import ghost:</td>
+						<td><textarea id="ighost"></textarea></td>
+					</tr>
+					<tr>
+						<td>Reset all times</td>
+						<td><div class="smallBut" id="resall" style="color:white;background:black;margin-top:20px;">Reset</button></td>
+					</tr>
+					-->
+					<tr>
+						<td>Framerate (fps)</td>
+						<td>
+							<select id="fps">
+								<option value="120">120</option>
+								<option value="60">60 (rec)</option>
+								<option value="40">40</option>
+								<option value="30">30</option>
+								<option value="20">20</option>
+								<option value="15">15</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td>Show Best For</td>
+						<td>
+							<select id="shown-best" style="width:180px;background-position: 94% center;">
+								<option value="1">Bugatti Chiron</option>
+								<option value="2">Toyota Corolla</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td>Post-pause Countdown</td>
+						<td>
+							<select id="cdown">
+								<option value="0">0 seconds</option>
+								<option value="1">1 second</option>
+								<option value="2">2 seconds</option>
+								<option value="3">3 seconds</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td>Mini-map</td>
+						<td>
+							<input type="checkbox" id="minimap">
+						</td>
+					</tr>
+					<tr>
+						<td>Max Drift Mark Length</td>
+						<td>
+							<select id="max-drift-length">
+								<option value="0">0 (Off)</option>
+								<option value="500">500</option>
+								<option value="1000">1000 (rec)</option>
+								<option value="2000">2000</option>
+								<option value="5000">5000</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td>Smoke Density</td>
+						<td>
+							<select id="smoke-density">
+								<option value="0">0 (Off)</option>
+								<option value="1">1 (rec)</option>
+								<option value="2">2</option>
+								<option value="3">3</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td>Max Smoke Volume</td>
+						<td>
+							<select id="max-smoke-volume">
+								<option value="0">0 (Off)</option>
+								<option value="1000">1000</option>
+								<option value="2000">2000</option>
+								<option value="5000">5000 (rec)</option>
+								<option value="10000">10000</option>
+								<option value="20000">20000</option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td>Fancy Smoke</td>
+						<td>
+							<input type="checkbox" id="fancy-smoke">
+						</td>
+					</tr>
+					<tr>
+						<td>Music</td>
+						<td>
+							<input type="checkbox" id="music">
+						</td>
+					</tr>
+					<tr>
+						<td>Username</td>
+						<td>
+							<div style="color:white;" id="username"></div>
+							<div class="smallBut" id="change-username" style="color:white;background:black;margin-top:15px;width:130px;">Change Username</div>
+						</td>
+					</tr>
+					<tr>
+						<td>Password</td>
+						<td><div class="smallBut" id="change-password" style="color:white;background:black;margin-top:15px;width:130px;">Change Password</div></td>
+					</tr>
+					<tr>
+						<td>Password</td>
+						<td>
+							<div style="color:white;" id="email"></div>
+							<div class="smallBut" id="change-email" style="color:white;background:black;margin-top:15px;width:130px;">Change Email</div>
+						</td>
+					</tr>
+				</table>
+			</div>
+			<div class="menu" id="mcontrols">
+				<table>
+					<tr>
+						<td>Up arrow / Shift</td>
+						<td>Throttle</td>
+					</tr>
+					<tr>
+						<td>Left arrow</td>
+						<td>Turn left</td>
+					</tr>
+					<tr>
+						<td>Right arrow</td>
+						<td>Turn right</td>
+					</tr>
+					<tr>
+						<td>Down arrow</td>
+						<td>Brake</td>
+					</tr>
+					<tr>
+						<td>Space</td>
+						<td>Handbrake</td>
+					</tr>
+					<tr>
+						<td>X</td>
+						<td>Shift up (manual)</td>
+					</tr>
+					<tr>
+						<td>Z</td>
+						<td>Shift down (manual)</td>
+					</tr>
+					<tr>
+						<td>G</td>
+						<td>Toggle autoshift</td>
+					</tr>
+					<tr>
+						<td>T</td>
+						<td>Toggle traction control</td>
+					</tr>
+					<tr>
+						<td>Q</td>
+						<td>Increase traction control level</td>
+					</tr>
+					<tr>
+						<td>A</td>
+						<td>Decrease traction control level</td>
+					</tr>
+					<tr>
+						<td>0</td>
+						<td>Toggle car audio</td>
+					</tr>
+					<tr>
+						<td>.</td>
+						<td>Next music track</td>
+					</tr>
+					<tr>
+						<td>,</td>
+						<td>Previous music track</td>
+					</tr>
+					<tr>
+						<td>P</td>
+						<td>Pause toggle</td>
+					</tr>
+				</table>
+			</div>
+			<div class="menu" id="mabout">
+				<p>
+					This game was created by one high school student who loves racing games!<br>
+					Feel free to contact me with any suggestions, feedback, or questions at webstoreadvr@gmail.com!<br><br>
+					Thank you so much for playing!
+				</p>
+			</div>
+		</div>
+	</div>
+</div>
+<div id="essdee" style="position:absolute;top:0;width:100%;height:100%;display:none;background:white;font-size:50px;text-align: center;color:black;font-family: Courier;line-height: 80px;">
+	Property of
+	<br>
+	<img style="margin:auto;"src="../assets/images/essdee.jpg">
+	<br>
+	You do not have access
+</div>
+    <script src="shared_mass.js"></script>
+    <script type="module" src="legacy.js"></script>
+<script>
+	(function () {
+		const BASE_W = 700;
+		const BASE_H = 420;
+		const HUD_GAP = 8;
+		const METRICS_W = 500;
+		const METRICS_H = 430;
+		const POWER_UNIT_STRIP_H = 128;
+
+		function visible(node) {
+			if (!node) return false;
+			const style = window.getComputedStyle(node);
+			return style.display !== "none" && style.visibility !== "hidden";
+		}
+
+		function syncQuickRaceActiveState() {
+			const blockers = [
+				document.getElementById("pause-menu"),
+				document.getElementById("main-menu"),
+				document.getElementById("career-page"),
+				document.getElementById("standalone-page"),
+				document.getElementById("login-modal"),
+				document.getElementById("signup-modal"),
+				document.getElementById("essdee")
+			];
+			document.body.classList.toggle("quick-race-active", !blockers.some(visible));
+		}
+
+		function setStyleIfChanged(node, property, value) {
+			if (node.style[property] !== value) {
+				node.style[property] = value;
+			}
+		}
+
+		function fitBaseFrame(frame, safeScale, left, top) {
+			if (!frame) return;
+			setStyleIfChanged(frame, "transform", "translate(" + left + "px, " + top + "px) scale(" + safeScale + ")");
+		}
+
+		function fitHudNode(node, safeScale, left, top, x, y, width, height) {
+			if (!node) return;
+			setStyleIfChanged(node, "position", "fixed");
+			setStyleIfChanged(node, "left", Math.round(left + x * safeScale) + "px");
+			setStyleIfChanged(node, "top", Math.round(top + y * safeScale) + "px");
+			setStyleIfChanged(node, "right", "auto");
+			setStyleIfChanged(node, "bottom", "auto");
+			setStyleIfChanged(node, "boxSizing", "border-box");
+			setStyleIfChanged(node, "width", width + "px");
+			setStyleIfChanged(node, "height", height + "px");
+			setStyleIfChanged(node, "transformOrigin", "top left");
+			setStyleIfChanged(node, "transform", "scale(" + safeScale + ")");
+		}
+
+		function quickRaceFootprint() {
+			const metrics = document.getElementById("piston-shared-panel");
+			const strip = document.getElementById("piston-firing-strip");
+			const hasMetrics = visible(metrics);
+			const hasStrip = visible(strip);
+			const topW = hasMetrics ? BASE_W + HUD_GAP + METRICS_W : BASE_W;
+			const topH = hasMetrics ? Math.max(BASE_H, METRICS_H) : BASE_H;
+			return {
+				width: topW,
+				height: hasStrip ? topH + HUD_GAP + POWER_UNIT_STRIP_H : topH,
+				hasMetrics,
+				hasStrip,
+				topH
+			};
+		}
+
+		function fitRaceHud(safeScale, left, top, footprint) {
+			const metrics = document.getElementById("piston-shared-panel");
+			const strip = document.getElementById("piston-firing-strip");
+			if (footprint.hasMetrics) {
+				fitHudNode(metrics, safeScale, left, top, BASE_W + HUD_GAP, 0, METRICS_W, METRICS_H);
+			}
+			if (footprint.hasStrip) {
+				fitHudNode(strip, safeScale, left, top, 0, footprint.topH + HUD_GAP, footprint.width, POWER_UNIT_STRIP_H);
+			}
+		}
+
+		function fitQuickRaceFrame() {
+			syncQuickRaceActiveState();
+			const menuVisible = visible(document.getElementById("pause-menu"));
+			const footprint = menuVisible ? { width: BASE_W, height: BASE_H, hasMetrics: false, hasStrip: false, topH: BASE_H } : quickRaceFootprint();
+			const scale = Math.min(window.innerWidth / footprint.width, window.innerHeight / footprint.height);
+			const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
+			const left = Math.max(0, Math.floor((window.innerWidth - footprint.width * safeScale) * 0.5));
+			const top = Math.max(0, Math.floor((window.innerHeight - footprint.height * safeScale) * 0.5));
+			fitBaseFrame(document.getElementById("quick-race-frame"), safeScale, left, top);
+			fitBaseFrame(document.getElementById("pause-menu"), safeScale, left, top);
+			if (!menuVisible) fitRaceHud(safeScale, left, top, footprint);
+		}
+
+		window.__pistonFitQuickRaceFrame = fitQuickRaceFrame;
+		window.addEventListener("resize", fitQuickRaceFrame);
+		window.addEventListener("load", fitQuickRaceFrame);
+		window.setInterval(fitQuickRaceFrame, 250);
+			fitQuickRaceFrame();
+		})();
+	</script>
+	<script>
+		(function () {
+			const GAME_KEYS = new Set([
+				"ArrowUp",
+				"ArrowDown",
+				"ArrowLeft",
+				"ArrowRight",
+				" ",
+				"Spacebar"
+			]);
+			const GAME_KEY_CODES = new Set([
+				"ArrowUp",
+				"ArrowDown",
+				"ArrowLeft",
+				"ArrowRight",
+				"Space"
+			]);
+			const EDITABLE_SELECTOR = "input, textarea, select, [contenteditable='true']";
+
+			function isEditableTarget(target) {
+				return target && target.closest && target.closest(EDITABLE_SELECTOR);
+			}
+
+			function shouldSuppressGameKey(event) {
+				if (!GAME_KEYS.has(event.key) && !GAME_KEY_CODES.has(event.code)) return false;
+				if (isEditableTarget(event.target)) return false;
+				const body = document.body;
+				return !body || body.classList.contains("quick-race-active");
+			}
+
+			function suppressBrowserScroll(event) {
+				if (shouldSuppressGameKey(event)) event.preventDefault();
+			}
+
+			document.addEventListener("keydown", suppressBrowserScroll, { capture: true });
+			document.addEventListener("keypress", suppressBrowserScroll, { capture: true });
+			window.addEventListener("blur", function () {
+				window.scrollTo(0, 0);
+				document.documentElement.scrollTop = 0;
+				document.body.scrollTop = 0;
+			});
+		})();
+	</script>
+	</body>
+</html>

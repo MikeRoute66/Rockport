@@ -1,0 +1,280 @@
+
+html{
+	overflow: hidden;width:717px;height:437px;
+}
+*{
+	color:white;
+}
+body{
+	margin: 0;
+	font-family:'Press Start 2P', 'Ubuntu', sans-serif;
+	background:
+		radial-gradient(circle at top, rgba(204, 75, 75, 0.08), transparent 34%),
+		linear-gradient(180deg, #000 0%, #070707 100%);
+}
+#game-cover{
+    height: 420px;
+    width: 700px;
+}
+#game-cover img{
+    position: absolute;
+    top: 146px;
+    left: 286px;
+    border-radius: 32px;
+}
+.control{
+	column-count:2;
+}
+th{
+	padding:5px;
+	border: 2px solid #552020;
+	border-radius: 0;
+	color: white;
+	background-color: #111; 
+	text-align: center;
+}
+td{
+	padding:5px;
+	border: 2px solid #552020;
+	border-radius: 0;
+	color: white;
+	background-color: #000;
+	text-align: center;
+}
+textarea{
+	color:white;
+}
+canvas {
+    margin: 0; 
+    overflow: hidden;
+    display: none;
+}
+.smallBut{
+	border-radius:0;
+	background:#111;
+	width:45px;
+	height:18px;
+	padding:5px 3px 3px 3px;
+	color:white;
+	text-align:center;
+	margin:auto;
+	position: relative;
+	bottom:10px;
+	cursor: pointer;
+}
+.smallBut:hover{
+	background:#220808;
+}
+p{
+	font-family:'Press Start 2P', 'Ubuntu', sans-serif;
+	font-size:11px;
+	padding:10px;
+	background:#000;
+	color:white;
+	text-align:center
+}
+b{
+	font-weight: 700;
+	color:white;
+}
+select{
+   -webkit-appearance: button;
+   -webkit-border-radius: 0;
+   -webkit-box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1);
+   -webkit-padding-end: 20px;
+   -webkit-padding-start: 2px;
+   -webkit-user-select: none;
+   background-position: 90% center;
+   background-repeat: no-repeat;
+   border: 1px solid #552020;
+   color:white;
+   background-color:#000;
+	display: block;
+	margin: 0 auto;
+   font-size: inherit;
+   overflow: hidden;
+   padding: 5px 10px;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   width:110px;
+}
+
+#login-modal{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: black;
+    top: 0;
+    z-index: 100;
+}
+.login{
+    width: 50%;
+	min-height: 50%;
+    background: #050505;
+    border: 1px solid #552020;
+    top: 50%;
+    left: 50%;
+    -ms-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+    position: absolute;
+    text-align: center;
+}
+.login h1{
+    color: white;
+    margin: 20px 0 10px 0;
+	font-family:'Press Start 2P', 'Ubuntu', sans-serif;
+}
+.login input{
+    margin: auto;
+    text-align: center;
+    display: block;
+    outline: none;
+    border: 1px solid #552020;
+    background: #000;
+    width: 60%;
+    padding: 2% 0;
+    color: white;
+    margin-bottom: 2%;
+}
+.login input:focus{
+    background: #120707;
+}
+.login a{
+    color: #d9a6a6;
+    cursor: pointer;
+    font-size: 10px;
+    display: inline-block;
+    margin-top: 10px;
+}
+.login span{
+    font-size: 11px;
+    background: none;
+    width: 30%;
+    color: white;
+    height: 10%;
+    border: 1px solid #552020;
+    padding: 10px 0;
+    cursor: pointer;
+    display: inline-block;
+}
+.login span.with-background{
+    background: #130909;
+}
+.login span.with-background:hover{
+    background: #220808;
+}
+.login span:hover{
+    background: #120707;
+}
+#resume-button,
+#main-menu-button{
+    color: white;
+    outline: none;
+    border: 1px solid #552020;
+	background:#000;
+}
+#pause-button{
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    height: 20px;
+    width: 20px;
+    display: none;
+}
+#signup-information{
+    position: relative; 
+    left: 5px; 
+    bottom: 4px; 
+    color: white;
+}
+#main-menu,
+#career-page,
+#standalone-page {
+    position: absolute;
+    inset: 0;
+    display: none;
+    background: #000;
+    color: #fff;
+    font-family: 'Press Start 2P', 'Ubuntu', sans-serif;
+    z-index: 20;
+}
+#standalone-page {
+    overflow-y: auto;
+}
+.arcade-menu-shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 28px;
+}
+.arcade-title {
+    margin: 0 0 26px;
+    color: #f7f7f7;
+    font-size: 20px;
+    line-height: 1.4;
+    text-align: center;
+    text-shadow: 0 0 8px #cc4b4b;
+}
+.arcade-options {
+    display: grid;
+    gap: 8px;
+    width: min(320px, 78vw);
+}
+.arcade-button {
+    min-height: 34px;
+    border: 1px solid #552020;
+    background: #050505;
+    color: #fff;
+    font-family: 'Press Start 2P', 'Ubuntu', sans-serif;
+    font-size: 10px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+.arcade-button:hover,
+.arcade-button:focus {
+    background: #160707;
+    border-color: #cc4b4b;
+    outline: none;
+}
+.arcade-back {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: auto;
+    padding: 9px 12px;
+    z-index: 21;
+}
+#standalone-title {
+    margin: 18px 72px 12px;
+    font-size: 16px;
+    line-height: 1.3;
+    text-align: center;
+    text-shadow: 0 0 8px #cc4b4b;
+}
+#standalone-content {
+    min-height: calc(100% - 56px);
+    border-top: 1px solid #552020;
+    background: #050505;
+    box-sizing: border-box;
+    padding: 10px;
+}
+#standalone-content .menu {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+}
+#main-menu-button {
+    margin-left: 6px;
+    font-family: 'Press Start 2P', 'Ubuntu', sans-serif;
+    font-size: 8px;
+    cursor: pointer;
+}
+#main-menu-button:hover {
+    background: #160707;
+    border-color: #cc4b4b;
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Builder</title>
+  <link rel="stylesheet" href="styles/builder.css">
+</head>
+<body>
+  <a class="return-to-race" href="../race/">Back to Rockport</a>
+  <button id="btnExportModel" type="button">Download model JSON</button>
+  <div class="wrap">
+    <section class="card">
+      <div class="title">
+        <div>
+          <h1>Car Builder</h1>
+          <div class="hint">Menu-driven editor in separate tab</div>
+        </div>
+        <div class="mode-picker">
+          <label for="builderExperienceMode">Accessibility Mode</label>
+          <select id="builderExperienceMode">
+            <option value="simple">SIMPLE</option>
+            <option value="normal">NORMAL</option>
+            <option value="advanced">ADVANCED</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="importPage" class="builder-page import-page" hidden>
+        <div class="title">
+          <div>
+            <h1>Import JSON</h1>
+            <div class="hint">Import complete cars, component templates, or zipped packs.</div>
+          </div>
+          <button id="btnBackFromImport" type="button" class="ghost">Back</button>
+        </div>
+
+        <div class="import-actions">
+          <div class="row import-row">
+            <input id="powertrainJsonImportFile" type="file" accept=".json,application/json">
+            <button id="btnImportPowertrainJson" type="button">Import Powertrain JSON</button>
+          </div>
+
+          <div class="row import-row">
+            <input id="shellJsonImportFile" type="file" accept=".json,application/json">
+            <button id="btnImportShellJson" type="button">Import Shell JSON</button>
+          </div>
+
+          <div class="row import-row">
+            <input id="fullModelJsonImportFile" type="file" accept=".json,application/json">
+            <button id="btnImportFullModelJson" type="button">Import Full Model JSON</button>
+          </div>
+
+          <div class="row import-row">
+            <input id="jsonImportFile" type="file" accept=".json,application/json">
+            <button id="btnImportJsonAuto" type="button">Import JSON</button>
+          </div>
+
+          <div class="row import-row">
+            <input id="jsonPackImportFile" type="file" accept=".zip,application/zip,application/x-zip-compressed">
+            <button id="btnImportJsonPack" type="button">Import ZIP Pack</button>
+          </div>
+
+          <div class="row import-row">
+            <button id="btnOpenJsonImportGuide" type="button" class="ghost">JSON Import Guide</button>
+            <button id="btnOpenCarSpecGuide" type="button" class="ghost">Required Spec Notes</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="status" class="status">Ready.</div>
+
+      <div id="builderMainPage" class="builder-page">
+      <div class="row">
+        <input id="modelName" name="carSandboxCarName" type="text" placeholder="Car Name" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1; min-width: 240px;">
+        <input id="authorName" type="hidden" placeholder="Author Name" readonly>
+        <input id="baseModelId" type="hidden" placeholder="Base Model ID (optional)">
+      </div>
+      <div class="row">
+        <input id="powertrainName" type="hidden" placeholder="Powertrain Name">
+        <input id="shellName" type="hidden" placeholder="Shell Name">
+      </div>
+
+      <div class="row" id="savedModelRow">
+        <select id="savedModelSelect">
+          <option value="">SAVED MODEL (SELECT)</option>
+        </select>
+        <button id="btnDelete" class="ghost">Delete Selected Model</button>
+        <button id="btnBuildModel">Finish Model</button>
+        <button id="btnOpenImportPage" type="button">Import</button>
+      </div>
+
+      <div class="row">
+        <button id="btnTemplate">Load Template</button>
+        <button id="btnValidate">Validate</button>
+        <button id="btnUnique">Check Name</button>
+        <button id="btnSave">Save New Version</button>
+        <button id="btnApply">Apply To Session</button>
+        <button id="btnRefresh" class="ghost">Refresh Models</button>
+      </div>
+
+      <div class="row">
+        <select id="engineTemplateSelect" style="flex:1; min-width: 220px;">
+          <option value="">ENGINE TEMPLATE (SELECT)</option>
+        </select>
+        <button id="btnApplyEngineTemplate">Apply Engine Template</button>
+        <select id="shellTemplateSelect" style="flex:1; min-width: 220px;">
+          <option value="">SHELL TEMPLATE (SELECT)</option>
+        </select>
+        <button id="btnApplyShellTemplate">Apply Shell Template</button>
+        <button id="btnRefreshTemplates" class="ghost">Refresh Template Catalogs</button>
+      </div>
+
+      <div class="row">
+        <div class="photo-wrap">
+          <img id="photoPreview" alt="Model photo preview">
+          <div class="photo-meta" id="photoRefText">No photo uploaded.</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <select id="spriteSelect" style="min-width: 260px;">
+            <option value="">SPRITE (SELECT)</option>
+          </select>
+          <input id="photoFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+          <button id="btnUploadPhoto">Upload Model Photo</button>
+        </div>
+      </div>
+
+      <div class="menu-bar" id="topMenu"></div>
+      <div class="menu-grid">
+        <aside class="submenu-list" id="subMenu"></aside>
+        <section class="editor-pane">
+          <div class="hint" id="submenuTitle"></div>
+          <div class="field-grid" id="fieldGrid"></div>
+          <div class="mass-box">
+            <div class="hint" style="margin-bottom:6px;">Estimated Mass + Cost Breakdown</div>
+            <div id="massBreakdown" class="mass-grid"></div>
+          </div>
+          <details style="margin-top:10px;">
+            <summary class="hint">Raw Spec JSON</summary>
+            <textarea id="specJson" readonly></textarea>
+          </details>
+        </section>
+      </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="title">
+        <h1>Saved Models</h1>
+      </div>
+      <div class="row">
+        <select id="modelFilter" style="flex:1;">
+          <option value="all">ALL (OEM + CUSTOM)</option>
+          <option value="custom">CUSTOM ONLY</option>
+          <option value="oem">OEM ONLY</option>
+        </select>
+        <select id="modelSearch" style="flex:1;"></select>
+      </div>
+      <div class="models-list" id="modelsList"></div>
+      <div style="height:8px;"></div>
+      <div class="hint">Version Chain</div>
+      <div class="models-list" id="versionChain" style="max-height:220px;"></div>
+      <div style="height:8px;"></div>
+      <div class="hint">Leaderboards</div>
+      <div class="row" style="margin-top:6px;">
+        <button id="lbTabTrack" class="ghost">Track Models</button>
+        <button id="lbTabModel" class="ghost">Model Top 10</button>
+      </div>
+      <div class="row">
+        <input id="lbTrackId" type="number" min="0" max="7" value="0" style="width:90px;">
+        <select id="lbModelId" style="flex:1;"></select>
+        <button id="lbRefresh">Refresh</button>
+      </div>
+      <div class="models-list" id="lbList" style="max-height:220px;"></div>
+    </aside>
+  </div>
+  <div id="modeOverlay" class="mode-overlay" aria-hidden="true">
+    <div class="mode-dialog" role="dialog" aria-modal="true" aria-labelledby="modeOverlayTitle">
+      <h1 id="modeOverlayTitle" style="margin:0; font-size:24px;">Choose Your Car Builder Mode</h1>
+      <p class="hint" style="margin-top:6px;">You can change this later from the Accessibility Mode menu at the top.</p>
+      <div class="mode-grid">
+        <button class="mode-card" data-mode-choice="simple" type="button">
+          <h2>Simple</h2>
+          <p>For players who know very little about cars and just want the headline choices.</p>
+          <ul>
+            <li>About seven fields total</li>
+            <li>Power, drive type, transmission, tires, seats</li>
+            <li>Best first stop for brand-new players</li>
+          </ul>
+        </button>
+        <button class="mode-card" data-mode-choice="normal" type="button">
+          <h2>Normal</h2>
+          <p>For players who know the common car terms and want the big decisions without the deep engineering detail.</p>
+          <ul>
+            <li>Sliders for numeric setup</li>
+            <li>Dropdowns for the rest</li>
+            <li>Focused on the choices people usually talk about</li>
+          </ul>
+        </button>
+        <button class="mode-card" data-mode-choice="advanced" type="button">
+          <h2>Advanced</h2>
+          <p>The current full builder with the complete menu tree and all editable technical fields.</p>
+          <ul>
+            <li>Full engineering depth</li>
+            <li>Best for detailed recreations and tuning</li>
+            <li>Most complex mode</li>
+          </ul>
+        </button>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/vendor/jszip/jszip.min.js"></script>
+  <script src="../race/shared_mass.js"></script>
+  <script type="module" src="car_builder.js"></script>
+</body>
+</html>

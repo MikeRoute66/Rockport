@@ -1,0 +1,115 @@
+﻿import argparse
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PREFIX = "/Rockport/"
+
+
+class ProjectSiteHandler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        if not path.startswith(PREFIX):
+            return str(ROOT / "target/site/missing")
+        return super().translate_path(path[len(PREFIX) - 1:])
+
+    def log_message(self, *_):
+        pass
+
+
+def check_site(url, channel):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel=channel)
+        context = browser.new_context()
+        external_requests = []
+        failed_responses = []
+        page_errors = []
+
+        def local_only(route):
+            if route.request.url.startswith(url):
+                route.continue_()
+            else:
+                external_requests.append(route.request.url)
+                route.abort()
+
+        context.route("**/*", local_only)
+        page = context.new_page()
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        page.on("response", lambda response: failed_responses.append(response.url) if response.status >= 400 else None)
+        page.add_init_script("""window.lastRaceState = null;
+          window.Worker = class extends Worker {
+            constructor(...args) {
+              super(...args);
+              this.addEventListener("message", ({data}) => {
+                if (data.type === "state") window.lastRaceState = JSON.parse(data.json);
+              });
+            }
+          };""")
+        page.goto(url)
+        assert page.evaluate("""async base => {
+          const {FixedStepClock} = await import(new URL('game/physics/fixed-step-clock.js', base));
+          const clock = new FixedStepClock(60);
+          clock.reset(0);
+          const normal = clock.take(1000, 100);
+          const limited = clock.take(1200, 6);
+          const remaining = clock.take(1200, 6);
+          clock.reset(3000);
+          return normal === 60 && limited === 6 && remaining === 6
+            && clock.take(3000, 6) === 0 && clock.take(3100, 6) === 6;
+        }""", url)
+        page.locator("#main-quick-race").click()
+        page.locator("#resume-button").click()
+        page.keyboard.down("ArrowUp")
+        try:
+            page.wait_for_function("lastRaceState?.speed_mps > 0.5", timeout=20000)
+        finally:
+            page.keyboard.up("ArrowUp")
+        page.evaluate('document.fonts.load(\'16px "Press Start 2P"\')')
+        assert page.evaluate('document.fonts.check(\'16px "Press Start 2P"\')')
+
+        page.goto(url + "game/car_builder/")
+        page.locator('[data-mode-choice="simple"]').click()
+        page.locator("#modelName").fill("Pages Smoke Test")
+        page.locator("#btnBuildModel").click()
+        page.wait_for_function("document.querySelector('#status').textContent.includes('Built and saved model')")
+        assert page.evaluate("""async () => {
+          const source = new JSZip();
+          source.file("vehicle.json", '{"model_name":"Pages Smoke Test"}');
+          const copy = await JSZip.loadAsync(await source.generateAsync({type:"uint8array"}));
+          return JSON.parse(await copy.file("vehicle.json").async("string")).model_name === "Pages Smoke Test";
+        }""")
+        page.goto(url + "game/track_editor/")
+        assert page.locator("#editorCanvas").is_visible()
+        page.goto(url + "game/replays/")
+        assert page.locator("#saved").is_visible()
+        browser.close()
+    assert not external_requests, external_requests
+    assert not failed_responses, failed_responses
+    assert not page_errors, page_errors
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--channel", help="Installed Chromium channel, such as msedge")
+    args = parser.parse_args()
+    site = ROOT / "target/site"
+    if not (site / "game/physics/engine.js").is_file():
+        raise SystemExit("Build the Rockport site first.")
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(ProjectSiteHandler, directory=site)) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            check_site(f"http://127.0.0.1:{server.server_port}{PREFIX}", args.channel)
+        finally:
+            server.shutdown()
+            thread.join()
+    print("Quick Race, Car Sandbox, Track Editor and Replays load under /Rockport/ without external requests.")
+
+
+if __name__ == "__main__":
+    main()
+

@@ -1,0 +1,27 @@
+table{
+	border-collapse: collapse;
+	background-color: #000;
+	margin:10px;
+	font-size: 9px;
+	border-spacing: 0;
+}
+th{
+    background: #111;
+    border: 2px solid #552020;
+    color: white;
+    font-size: 9px;
+    height: 30px;
+    padding: 4px 6px;
+    line-height: 1.1;
+    box-sizing: border-box;
+}
+td{
+    background: #000;
+    border: 2px solid #552020;
+    color: white;
+    font-size: 9px;
+    height: 30px;
+    padding: 4px 6px;
+    line-height: 1.1;
+    box-sizing: border-box;
+}

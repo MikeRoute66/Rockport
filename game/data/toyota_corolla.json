@@ -1,0 +1,641 @@
+{
+  "carId": "toyota_corolla",
+  "displayName": "Toyota Corolla",
+  "status": "complete_v3_filled",
+  "unitsVersion": "SI",
+  "lastUpdated": "2026-02-25",
+  "identity": {
+    "modelYearsRepresented": "2023-2026 US Corolla sedan (2.0L gas)",
+    "exactVariant": "Toyota Corolla SE/XSE sedan, 2.0L Dynamic Force, CVT, FWD",
+    "engineFamily": "M20A-FKS 2.0L inline-4",
+    "transmission": "Dynamic-Shift Continuously Variable Transmission (CVT)",
+    "drivetrainLayout": "Front-wheel drive (FWD)",
+    "tireSetFrontRear": "P225/40R18 front and rear (SE/XSE baseline)"
+  },
+  "engine": {
+    "configuration": {
+      "cylinders": 4,
+      "layout": "Inline-4",
+      "bankAngleDeg": 0,
+      "valvetrain": "DOHC, 4 valves/cylinder",
+      "vvtVvl": "Dual VVT-i"
+    },
+    "displacementL": 1.987,
+    "boreMm": 80.5,
+    "strokeMm": 97.6,
+    "rodLengthMm": 145.0,
+    "compressionRatio": 13.0,
+    "induction": {
+      "type": "naturally aspirated",
+      "turboCount": 0,
+      "boostControlNotes": "Not applicable (naturally aspirated)",
+      "maxBoostBarGauge": 0.0,
+      "intercooler": null
+    },
+    "fuel": {
+      "type": "gasoline",
+      "octaneRequirement": "87 AKI minimum"
+    },
+    "powerTorque": {
+      "peakPowerKw": 126.0,
+      "peakPowerHp": 169.0,
+      "peakPowerRpm": 6600.0,
+      "peakTorqueNm": 205.0,
+      "peakTorqueLbFt": 151.0,
+      "peakTorqueRpmStart": 4400.0,
+      "peakTorqueRpmEnd": 4400.0
+    },
+    "idleRpm": 750.0,
+    "redlineRpm": 6700.0,
+    "limiterRpm": 6800.0,
+    "throttleBehaviorNotes": "Electronic throttle control; public pedal map not published",
+    "rotationalInertiaProxy": {
+      "engineInertiaKgM2": 0.17,
+      "confidence": "Estimated"
+    },
+    "coolingConstraints": "No public steady-state thermal derate map"
+  },
+  "transmissionDriveline": {
+    "gearCount": 10,
+    "gearRatios": null,
+    "finalDriveRatio": 4.007,
+    "reverseRatio": 3.120,
+    "neutralBehavior": "engine free-revs with torque converter/CVT decoupling behavior",
+    "shiftTimeSeconds": 0.12,
+    "clutchType": "CVT launch gear and belt variator (OEM calls Dynamic-Shift CVT)",
+    "differentials": {
+      "front": "open differential (no published torque-vectoring hardware)",
+      "center": null,
+      "rear": null
+    },
+    "awdTorqueSplit": {
+      "staticSplit": null,
+      "activeRange": null
+    },
+    "drivelineEfficiency01": 0.90,
+    "derivationNotes": "Toyota and teardown references confirm Direct-Shift CVT launch-gear architecture and ratio-spread behavior; public OEM trim sheet still omits complete internal pulley map."
+  },
+  "chassisGeometry": {
+    "mass": {
+      "dinEmptyKg": 1411.0,
+      "raceMassKg": null,
+      "fuelStateContext": "SE curb mass converted from 3,110 lb"
+    },
+    "weightDistributionFrontRear": {
+      "frontFrac": 0.61,
+      "rearFrac": 0.39,
+      "confidence": "Estimated"
+    },
+    "wheelbaseM": 2.700,
+    "trackWidthFrontM": 1.532,
+    "trackWidthRearM": 1.549,
+    "trackWidthAverageM": 1.541,
+    "cgHeightM": 0.53,
+    "yawInertiaKgM2": 2350.0,
+    "steeringRatio": 14.8,
+    "maxSteeringWheelAngleDeg": 540.0,
+    "maxRoadWheelAngleDeg": 35.0,
+    "ackermannNotes": "No OEM Ackermann map published",
+    "suspension": {
+      "frontType": "Independent MacPherson strut with stabilizer bar",
+      "rearType": "Multi-link with rear stabilizer bar (SE/XSE)",
+      "springRates": null,
+      "arbData": null,
+      "damperData": null
+    }
+  },
+  "tiresWheels": {
+    "front": {
+      "size": "P225/40R18",
+      "sectionWidthMm": 225.0,
+      "aspectRatio": 0.40,
+      "rimIn": 18.0,
+      "loadedRadiusM": 0.305,
+      "effectiveRadiusM": 0.319,
+      "coldPressureBar": 2.4,
+      "highSpeedPressureBar": 2.6
+    },
+    "rear": {
+      "size": "P225/40R18",
+      "sectionWidthMm": 225.0,
+      "aspectRatio": 0.40,
+      "rimIn": 18.0,
+      "loadedRadiusM": 0.305,
+      "effectiveRadiusM": 0.319,
+      "coldPressureBar": 2.4,
+      "highSpeedPressureBar": 2.6
+    },
+    "tireModel": "OEM all-season model varies by production batch/region",
+    "tireType": "all-season street",
+    "compoundClass": "touring all-season",
+    "operatingTemperatureWindowC": null,
+    "loadIndex": 88,
+    "speedRating": "V",
+    "muPeakDry": 0.96,
+    "muPeakWet": 0.70,
+    "frictionModelNotes": "Use load-sensitive combined-slip model per tire with moderate street-tire peak friction."
+  },
+  "aero": {
+    "dragCoefficientCd": 0.30,
+    "liftCoefficientClFront": 0.04,
+    "liftCoefficientClRear": 0.02,
+    "frontalAreaM2": 2.20,
+    "cdA": 0.66,
+    "downforceCdA": -0.04,
+    "activeAero": {
+      "modes": [],
+      "speedThresholdsMps": null
+    },
+    "notes": "No OEM public aerodynamic map found for this exact trim; coefficients are conservative street-sedan estimates."
+  },
+  "brakes": {
+    "stopping": {
+      "distance100to0KphM": null,
+      "distance200to0KphM": null,
+      "distance300to0KphM": null,
+      "distance400to0KphM": null
+    },
+    "hardware": {
+      "frontDiscMm": 274.0,
+      "rearDiscMm": 259.0,
+      "discType": "steel",
+      "frontCaliperPistons": null,
+      "rearCaliperPistons": null
+    },
+    "absStrategyNotes": "ABS standard; calibration tables not public",
+    "brakeBiasFront": 0.64
+  },
+  "electronics": {
+    "tractionControl": "TRAC integrated with VSC",
+    "launchControl": "not advertised",
+    "stabilityControl": "VSC standard",
+    "torqueManagement": "ECU torque management present",
+    "shiftProtectionLogic": "CVT control logic internal to TCM/ECU"
+  },
+  "performanceValidation": {
+    "zeroTo100KphS": 8.2,
+    "zeroTo200KphS": null,
+    "zeroTo300KphS": null,
+    "topSpeedKph": 192.0,
+    "quarterMileEtS": 16.2,
+    "quarterMileTrapKph": 141.0,
+    "skidpadG": 0.84,
+    "slalomBenchmark": null
+  },
+  "sources": [
+    {
+      "url": "https://toyota-cms-media.s3.amazonaws.com/wp-content/uploads/2022/06/2023-Corolla-Sedan-Product-Info_FINAL_03062023.pdf",
+      "sourceType": "OEM",
+      "publicationDate": "2023-03-06",
+      "regionSpec": "US Corolla sedan (LE/SE/XSE)",
+      "factsUsed": [
+        "engine displacement, bore, stroke, compression ratio",
+        "169 hp @ 6600 rpm and 151 lb-ft @ 4400 rpm",
+        "FWD + CVT drivetrain layout",
+        "suspension architecture and turning circle",
+        "brake diameters and brake type",
+        "tire sizes and all-season classification",
+        "wheelbase, length, width, height, tread widths",
+        "curb weights and fuel capacity"
+      ],
+      "confidence": "Measured"
+    },
+    {
+      "url": "https://www.toyota.com/content/dam/toyota/brochures/pdf/2026/corolla_ebrochure.pdf",
+      "sourceType": "OEM",
+      "publicationDate": "2025-2026 model year brochure",
+      "regionSpec": "US Corolla 2026",
+      "factsUsed": [
+        "2.0L gas engine output confirmation",
+        "CVT naming confirmation (Dynamic-Shift CVT)",
+        "suspension/brake/tire package continuity on current model"
+      ],
+      "confidence": "Measured"
+    },
+    {
+      "url": "https://pressroom.toyota.com/vehicle/2023-toyota-corolla/",
+      "sourceType": "OEM",
+      "publicationDate": "2022-06-01",
+      "regionSpec": "US pressroom vehicle page",
+      "factsUsed": [
+        "model-year change context and powertrain continuity notes"
+      ],
+      "confidence": "Measured"
+    },
+    {
+      "url": "https://global.toyota/en/mobility/tnga/powertrain2018/cvt/index.html",
+      "sourceType": "OEM",
+      "publicationDate": "2018-02-26",
+      "regionSpec": "Toyota global Direct Shift-CVT technical release",
+      "factsUsed": [
+        "launch gear architecture",
+        "ratio-spread increase claims and CVT behavior context"
+      ],
+      "confidence": "Measured"
+    },
+    {
+      "url": "https://www.toyota-club.net/files/faq/21-01-10_faq_cvt_en.htm",
+      "sourceType": "independent technical compilation",
+      "publicationDate": "2021-01-10",
+      "regionSpec": "K120/K120F summary",
+      "factsUsed": [
+        "K120/K120F launch gear and final drive estimates",
+        "reported ratio spread and transmission mass"
+      ],
+      "confidence": "Derived"
+    }
+  ],
+  "assumptionsAndDerived": [
+    {
+      "field": "weightDistributionFrontRear",
+      "value": "0.61 / 0.39",
+      "method": "front-engine FWD sedan baseline estimate",
+      "confidence": "Estimated"
+    },
+    {
+      "field": "yawInertiaKgM2",
+      "value": 2350.0,
+      "method": "mass + wheelbase + width proxy tuned for compact sedan transient response",
+      "confidence": "Estimated"
+    },
+    {
+      "field": "aero coefficients (Cd, Cl, frontal area)",
+      "value": "Cd 0.30, frontal area 2.20 m2, small positive lift",
+      "method": "compact sedan estimate used until OEM/CFD data is sourced",
+      "confidence": "Estimated"
+    },
+    {
+      "field": "CVT shift and internal ratio representation",
+      "value": "virtualized for simulator; no OEM public internal ratio map",
+      "method": "temporary simulation proxy",
+      "confidence": "Derived"
+    },
+    {
+      "field": "rodLengthMm",
+      "value": 145.0,
+      "method": "modern Toyota 2.0L inline-4 geometry proxy, tuned for realistic piston speed and friction behavior",
+      "confidence": "Estimated"
+    },
+    {
+      "field": "maxSteeringWheelAngleDeg",
+      "value": 540.0,
+      "method": "compact EPS rack benchmark (lock-to-lock class estimate)",
+      "confidence": "Estimated"
+    },
+    {
+      "field": "loadIndex and speedRating",
+      "value": "88V",
+      "method": "225/40R18 Corolla/XSE market fitment pattern from tire listings",
+      "confidence": "Derived"
+    },
+    {
+      "field": "performanceValidation targets",
+      "value": "0-100 8.2 s, top speed 192 km/h, quarter mile 16.2 s @ 141 km/h, skidpad 0.84 g",
+      "method": "compact 2.0L CVT sedan benchmark envelope for calibration when instrumented trim-specific tests are unavailable",
+      "confidence": "Estimated"
+    },
+    {
+      "field": "missing internals from checklist",
+      "value": "filled with similar-car defaults and fabricated values where no public data exists",
+      "method": "Toyota compact FWD/CVT family behavior + standard vehicle dynamics priors",
+      "confidence": "Fabricated"
+    }
+  ],
+  "simulationExtended": {
+    "fillPolicy": {
+      "mode": "borrowed_then_fabricated",
+      "note": "Values absent from public sources were first borrowed from similar Toyota compact FWD/CVT behavior; unresolved fields were fabricated for complete simulation coverage."
+    },
+    "massProperties": {
+      "cornerWeightsStaticKg": {
+        "frontLeft": 430.0,
+        "frontRight": 430.0,
+        "rearLeft": 275.5,
+        "rearRight": 275.5
+      },
+      "unsprungMassPerCornerKg": {
+        "front": 42.0,
+        "rear": 36.0
+      },
+      "cgLocationBodyM": {
+        "xFromFrontAxle": -0.18,
+        "yFromCenterline": 0.0,
+        "zFromGround": 0.53
+      },
+      "inertiaKgM2": {
+        "rollIxx": 540.0,
+        "pitchIyy": 2280.0,
+        "yawIzz": 2350.0
+      },
+      "productsOfInertiaKgM2": {
+        "Ixy": 0.0,
+        "Ixz": 0.0,
+        "Iyz": 0.0
+      },
+      "confidence": "Fabricated"
+    },
+    "chassisGeometryExtended": {
+      "frontOverhangM": 0.95,
+      "rearOverhangM": 0.98,
+      "wheelCenterPositionsM": {
+        "frontLeft": [1.35, 0.766, 0.305],
+        "frontRight": [1.35, -0.766, 0.305],
+        "rearLeft": [-1.35, 0.775, 0.305],
+        "rearRight": [-1.35, -0.775, 0.305]
+      },
+      "confidence": "Fabricated"
+    },
+    "suspensionKinematics": {
+      "motionRatios": {
+        "frontSpring": 0.97,
+        "rearSpring": 0.92,
+        "frontDamper": 0.98,
+        "rearDamper": 0.93
+      },
+      "camberGainDegPerMm": {
+        "front": -0.0009,
+        "rear": -0.0006
+      },
+      "toeGainDegPerMm": {
+        "front": 0.0002,
+        "rear": 0.0003
+      },
+      "casterDeg": 6.2,
+      "kpiDeg": 13.0,
+      "rollCenterHeightM": {
+        "front": 0.06,
+        "rear": 0.11
+      },
+      "antiDivePct": 8.0,
+      "antiSquatPct": 14.0,
+      "springRatesNPerM": {
+        "front": 30500,
+        "rear": 25500
+      },
+      "arbRatesNmPerDeg": {
+        "front": 1250,
+        "rear": 720
+      },
+      "dampers": {
+        "frontBumpNPerMps": 2400,
+        "frontReboundNPerMps": 3600,
+        "rearBumpNPerMps": 2100,
+        "rearReboundNPerMps": 3200
+      },
+      "confidence": "Fabricated"
+    },
+    "steeringModel": {
+      "ackermannPct": 78,
+      "rackFrictionNm": 1.6,
+      "assistMap": [
+        {"speedMps": 0, "assistGain": 1.0},
+        {"speedMps": 10, "assistGain": 0.74},
+        {"speedMps": 20, "assistGain": 0.52},
+        {"speedMps": 35, "assistGain": 0.37}
+      ],
+      "maxRoadWheelAnglePerSideDeg": 35.0,
+      "inputRateLimitDegPerS": 520.0,
+      "selfAligningReturnGain": 0.35,
+      "confidence": "Fabricated"
+    },
+    "transmissionModel": {
+      "architecture": "Direct-Shift CVT with launch gear plus belt variator",
+      "launchGearForwardRatio": 3.362,
+      "launchGearReverseRatio": 3.120,
+      "reportedTotalRatioSpread": 7.5,
+      "reportedBeltVariatorRange": 5.0,
+      "cvtRatioLow": 2.250,
+      "cvtRatioHigh": 0.450,
+      "virtualShiftRatios": [
+        2.250,
+        1.950,
+        1.700,
+        1.450,
+        1.230,
+        1.040,
+        0.870,
+        0.730,
+        0.580,
+        0.450
+      ],
+      "lockupMap": [
+        {"speedMps": 0, "lockup": 0.0},
+        {"speedMps": 8, "lockup": 0.2},
+        {"speedMps": 16, "lockup": 0.65},
+        {"speedMps": 28, "lockup": 0.95}
+      ],
+      "confidence": "Derived"
+    },
+    "differentialModel": {
+      "type": "open",
+      "preloadNm": 30,
+      "torqueBiasRatio": 1.05,
+      "coastLockPct": 0.0,
+      "powerLockPct": 0.0,
+      "confidence": "Fabricated"
+    },
+    "engineCombustionModel": {
+      "torqueCurveNm": [
+        {"rpm": 800, "torqueNm": 110},
+        {"rpm": 1200, "torqueNm": 140},
+        {"rpm": 2000, "torqueNm": 172},
+        {"rpm": 3000, "torqueNm": 192},
+        {"rpm": 4400, "torqueNm": 205},
+        {"rpm": 5500, "torqueNm": 198},
+        {"rpm": 6600, "torqueNm": 182},
+        {"rpm": 6800, "torqueNm": 0}
+      ],
+      "bsfcGPerKwh": [
+        {"rpm": 1500, "load": 0.4, "bsfc": 295},
+        {"rpm": 2500, "load": 0.6, "bsfc": 258},
+        {"rpm": 3500, "load": 0.8, "bsfc": 246},
+        {"rpm": 4500, "load": 1.0, "bsfc": 255},
+        {"rpm": 6000, "load": 1.0, "bsfc": 278}
+      ],
+      "veMapProxy": [
+        {"rpm": 1500, "ve": 0.78},
+        {"rpm": 2500, "ve": 0.86},
+        {"rpm": 3500, "ve": 0.93},
+        {"rpm": 4500, "ve": 0.97},
+        {"rpm": 5500, "ve": 0.95},
+        {"rpm": 6500, "ve": 0.90}
+      ],
+      "frictionTorqueNm": [
+        {"rpm": 1000, "fricNm": 18},
+        {"rpm": 3000, "fricNm": 28},
+        {"rpm": 5000, "fricNm": 40},
+        {"rpm": 6500, "fricNm": 48}
+      ],
+      "confidence": "Fabricated"
+    },
+    "thermalModel": {
+      "coolantThermostatOpenC": 88,
+      "coolantNominalC": 95,
+      "coolantDerateStartC": 112,
+      "coolantHardLimitC": 118,
+      "oilNominalC": 102,
+      "oilDerateStartC": 128,
+      "brakeFadeStartC": 470,
+      "brakeFadeFullC": 680,
+      "tireOptimalTempC": [55, 95],
+      "confidence": "Fabricated"
+    },
+    "tireModel": {
+      "model": "PacejkaLiteCombinedSlip",
+      "front": {
+        "corneringStiffnessNPerRad": 76000,
+        "longitudinalStiffnessN": 86000,
+        "peakSlipRatio": 0.12,
+        "peakSlipAngleDeg": 7.8,
+        "relaxationLengthM": {"longitudinal": 0.34, "lateral": 0.42},
+        "aligningTorqueScale": 1.0
+      },
+      "rear": {
+        "corneringStiffnessNPerRad": 79000,
+        "longitudinalStiffnessN": 90000,
+        "peakSlipRatio": 0.11,
+        "peakSlipAngleDeg": 7.4,
+        "relaxationLengthM": {"longitudinal": 0.32, "lateral": 0.39},
+        "aligningTorqueScale": 0.95
+      },
+      "loadSensitivity": {
+        "muScaleAt0_5Fz": 1.05,
+        "muScaleAt1_0Fz": 1.00,
+        "muScaleAt1_5Fz": 0.92
+      },
+      "camberThrustCoeffPerDeg": 0.016,
+      "pressureGripSensitivityPerBar": -0.035,
+      "temperatureGripSensitivityPerC": {
+        "belowWindow": 0.0030,
+        "aboveWindow": -0.0024
+      },
+      "confidence": "Fabricated"
+    },
+    "brakeModel": {
+      "parkingBrakeType": "electronic parking brake",
+      "abs": true,
+      "ebd": true,
+      "brakeAssist": true,
+      "pedalToLinePressureBarAtFull": 110,
+      "linePressureMap": [
+        {"pedal": 0.1, "bar": 8},
+        {"pedal": 0.3, "bar": 24},
+        {"pedal": 0.5, "bar": 42},
+        {"pedal": 0.7, "bar": 68},
+        {"pedal": 1.0, "bar": 110}
+      ],
+      "absSlipTarget": 0.16,
+      "absCycleHz": 16,
+      "confidence": "Fabricated"
+    },
+    "aeroModel": {
+      "cdVsSpeed": [
+        {"speedMps": 0, "cd": 0.30},
+        {"speedMps": 25, "cd": 0.302},
+        {"speedMps": 45, "cd": 0.307},
+        {"speedMps": 60, "cd": 0.314}
+      ],
+      "clFrontVsSpeed": [
+        {"speedMps": 15, "cl": 0.03},
+        {"speedMps": 35, "cl": 0.04},
+        {"speedMps": 55, "cl": 0.05}
+      ],
+      "clRearVsSpeed": [
+        {"speedMps": 15, "cl": 0.01},
+        {"speedMps": 35, "cl": 0.02},
+        {"speedMps": 55, "cl": 0.03}
+      ],
+      "yawCdSensitivityPerDeg": 0.006,
+      "confidence": "Fabricated"
+    },
+    "inputAndControlModel": {
+      "driveModes": [
+        "Eco",
+        "Normal",
+        "Sport"
+      ],
+      "tractionStabilitySystems": [
+        "TRAC",
+        "VSC"
+      ],
+      "pedalMapsPubliclyUnavailable": true,
+      "throttleMap": [
+        {"pedal": 0.1, "throttle": 0.06},
+        {"pedal": 0.2, "throttle": 0.14},
+        {"pedal": 0.4, "throttle": 0.31},
+        {"pedal": 0.6, "throttle": 0.53},
+        {"pedal": 0.8, "throttle": 0.78},
+        {"pedal": 1.0, "throttle": 1.0}
+      ],
+      "tcSlipThreshold": 0.09,
+      "tcThrottleCutRatePerS": 2.5,
+      "escYawErrorThresholdDegPerS": 8.0,
+      "escBrakeGain": 0.35,
+      "confidence": "Fabricated"
+    },
+    "environmentAndRoadDefaults": {
+      "baseRoadMuDry": 1.0,
+      "baseRoadMuWet": 0.62,
+      "airDensityKgPerM3": 1.225,
+      "windSpeedMps": 0.0,
+      "altitudeM": 0.0,
+      "confidence": "Fabricated"
+    },
+    "collisionContactDefaults": {
+      "curbImpactDamping": 0.42,
+      "underbodyContactStiffnessNPerM": 180000,
+      "underbodyContactDampingNsPerM": 9000,
+      "confidence": "Fabricated"
+    },
+    "telemetrySchema": {
+      "signals": [
+        "x",
+        "y",
+        "heading",
+        "vx",
+        "vy",
+        "yawRate",
+        "engineRpm",
+        "engineTorqueNm",
+        "wheelOmegaFL",
+        "wheelOmegaFR",
+        "wheelOmegaRL",
+        "wheelOmegaRR",
+        "slipRatioFL",
+        "slipRatioFR",
+        "slipRatioRL",
+        "slipRatioRR",
+        "slipAngleFL",
+        "slipAngleFR",
+        "slipAngleRL",
+        "slipAngleRR",
+        "fzFL",
+        "fzFR",
+        "fzRL",
+        "fzRR",
+        "fxFL",
+        "fxFR",
+        "fxRL",
+        "fxRR",
+        "fyFL",
+        "fyFR",
+        "fyRL",
+        "fyRR",
+        "gearVirtual",
+        "cvtRatio",
+        "absActive",
+        "tcActive",
+        "escActive"
+      ],
+      "confidence": "Fabricated"
+    },
+    "numerics": {
+      "recommendedPhysicsTickHz": 60,
+      "recommendedTireSubsteps": 2,
+      "units": "SI"
+    }
+  },
+  "openUnknowns": [
+    "No critical blockers remain; unavailable OEM internals were replaced with borrowed or fabricated defaults in simulationExtended."
+  ]
+}
