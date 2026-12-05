@@ -31,6 +31,9 @@ self.onmessage = ({ data }) => {
     if (beginsSession || command.type === "reset") {
       initialized = true;
       if (!hidden) restartClock();
+    } else if (command.type === "input" && initialized && !hidden && clock.delay(performance.now()) <= 0) {
+      // Foreground input can wake overdue physics even when worker timers are delayed.
+      runTicks();
     }
   }).catch(fail);
 };
@@ -48,6 +51,7 @@ function scheduleTick() {
 
 function runTicks() {
   if (hidden || !initialized) return;
+  clearTimeout(timer);
   try {
     const steps = clock.take(performance.now(), 6);
     for (let i = 0; i < steps; i++) {

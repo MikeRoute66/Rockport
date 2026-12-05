@@ -87,6 +87,39 @@ def check_site(url, channel):
         assert page.locator("#editorCanvas").is_visible()
         page.goto(url + "game/replays/")
         assert page.locator("#saved").is_visible()
+        # Model a browser that delays worker timers. Input must still drive the fixed steps.
+        context.route(url + "game/physics/worker.js?slow-timer-test", lambda route: route.fulfill(
+            content_type="text/javascript",
+            body="""const schedule = globalThis.setTimeout.bind(globalThis);
+            globalThis.setTimeout = (callback, delay) => schedule(callback, Math.max(500, delay));
+            await import('./worker.js');""",
+        ))
+        elapsed = page.evaluate("""async base => {
+          const worker = new Worker(new URL('game/physics/worker.js?slow-timer-test', base), {type: 'module'});
+          const send = (command) => worker.postMessage({type: 'input', json: JSON.stringify(command)});
+          let input;
+          let simTime = 0;
+          try {
+            await new Promise((resolve, reject) => {
+              worker.onerror = reject;
+              worker.onmessage = ({data}) => {
+                if (data.type === 'ready') resolve();
+                if (data.type === 'error') reject(Error(data.message));
+              };
+            });
+            worker.onmessage = ({data}) => {
+              if (data.type === 'state') simTime = JSON.parse(data.json).t;
+            };
+            send({type: 'init', car: 'Bugatti Chiron'});
+            input = setInterval(() => send({type: 'input', throttle: 1, race_active: true}), 16);
+            await new Promise(resolve => setTimeout(resolve, 1600));
+            return simTime;
+          } finally {
+            clearInterval(input);
+            worker.terminate();
+          }
+        }""", url)
+        assert elapsed >= 0.9, f"Physics only advanced {elapsed:.3f} s with delayed worker timers"
         browser.close()
     assert not external_requests, external_requests
     assert not failed_responses, failed_responses
