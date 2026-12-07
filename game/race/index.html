@@ -151,6 +151,66 @@
 		#standalone-page {
 			overflow-y: auto;
 		}
+		#career-page {
+			overflow-y: auto;
+		}
+		.career-shell {
+			max-width: 850px;
+			margin: auto;
+			padding: 65px 20px 28px;
+			font: 16px/1.5 Ubuntu, sans-serif;
+		}
+		.career-columns {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+			gap: 24px;
+		}
+		.career-columns ul {
+			padding: 0;
+			list-style: none;
+		}
+		.career-columns li {
+			display: grid;
+			gap: 4px;
+			border-top: 1px solid #552020;
+			padding: 10px 0;
+		}
+		.career-columns span {
+			color: #d6cbcb;
+			font-size: 14px;
+		}
+		.career-columns button,
+		#career-pause button {
+			justify-self: start;
+			padding: 6px 12px;
+			color: #fff;
+			background: #381919;
+			border: 1px solid #ae5353;
+			font: inherit;
+			cursor: pointer;
+		}
+		#career-race-info {
+			position: absolute;
+			top: 10px;
+			left: 50%;
+			transform: translateX(-50%);
+			background: #000;
+			color: #fff;
+			padding: 4px 9px;
+			font: 13px Ubuntu, sans-serif;
+			text-align: center;
+			pointer-events: none;
+		}
+		#career-pause {
+			position: absolute;
+			inset: 0;
+			z-index: 3;
+			background: #080404e8;
+			color: #fff;
+			text-align: center;
+			padding-top: 116px;
+			font: 16px Ubuntu, sans-serif;
+		}
 		.arcade-menu-shell {
 			width: 100%;
 			height: 100%;
@@ -290,6 +350,16 @@
 	<canvas id="ctx" width="700" height="420"></canvas>
 	<canvas id="ctx2" width="140" height="84" style="position:absolute;top:330px;left:5px;border:1px solid #552020;"></canvas>
 	<img src="../assets/images/pause.png" id="pause-button">
+	<div id="career-race-info" hidden>
+		<div id="career-target"></div>
+		<div id="career-lap-status" role="status"></div>
+	</div>
+	<div id="career-pause" hidden>
+		<h2>Career paused</h2>
+		<p>Restarting begins a fresh attempt. Your completed laps are saved.</p>
+		<button id="career-restart" type="button">Restart event</button>
+		<button id="career-exit" type="button">Event board</button>
+	</div>
 </div>
 <!--<p id="helper" style="position: absolute; top: 300px; left: 300px; background:white;"></p>-->
 <div id="login-modal" style="display: none;">
@@ -324,7 +394,7 @@
 	<div class="arcade-menu-shell">
 		<h1 class="arcade-title">Rockport</h1>
 		<div class="arcade-options">
-			<button class="arcade-button" id="main-career" disabled title="Not available in this alpha">Career</button>
+			<button class="arcade-button" id="main-career">Career</button>
 			<button class="arcade-button" id="main-quick-race">Quick Race</button>
 			<button class="arcade-button" id="main-car-sandbox">Car Sandbox</button>
 			<button class="arcade-button" id="main-track-editor">Track Editor</button>
@@ -338,6 +408,16 @@
 </div>
 <div id="career-page">
 	<button class="arcade-button arcade-back" id="career-back">Back</button>
+	<main class="career-shell">
+		<h1>Career</h1>
+		<p>Balance <strong id="career-balance"></strong></p>
+		<p>Beat each target on a clean lap to earn its one-time prize. Retries are free. Choose one car per class until the final event is complete.</p>
+		<p id="career-status" role="status"></p>
+		<div class="career-columns">
+			<section><h2>Events</h2><ul id="career-events"></ul></section>
+			<section><h2>Garage</h2><ul id="career-garage"></ul></section>
+		</div>
+	</main>
 </div>
 <div id="standalone-page">
 	<button class="arcade-button arcade-back" id="standalone-back">Back</button>
@@ -708,7 +788,7 @@
 	You do not have access
 </div>
     <script src="shared_mass.js"></script>
-    <script type="module" src="legacy.js?v=steering-3"></script>
+    <script type="module" src="legacy.js?v=career-1"></script>
 <script>
 	(function () {
 		const BASE_W = 700;

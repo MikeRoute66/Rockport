@@ -1,4 +1,4 @@
-export function finishLap(state, user) {
+export function finishLap(state, user, { recordBest = true } = {}) {
   if (state.timeshow !== "" && !state.timeshow.startsWith("drag")) return null;
   if (!state.properStartCheck) {
     state.resetTimer(true, false);
@@ -13,8 +13,8 @@ export function finishLap(state, user) {
   if (valid) {
     const lap = state.currentLap();
     const best = user.getBestLap(state);
-    personalBest = (lap.time < best.time && lap.invalid === best.invalid)
-      || (!lap.invalid && best.invalid);
+    personalBest = recordBest && ((lap.time < best.time && lap.invalid === best.invalid)
+      || (!lap.invalid && best.invalid));
     if (personalBest) {
       user.setBestLap(state, lap);
       state.bestLap = user.getBestLap(state);

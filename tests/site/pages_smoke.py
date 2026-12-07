@@ -58,6 +58,35 @@ def check_site(url, channel):
           };""")
         page.goto(url)
         assert page.evaluate("""async base => {
+          const {
+            careerEvents, careerCars, careerComplete, careerCarOffer,
+            canEnter, buyCareerCar, loadCareer, recordCareerLap
+          } = await import(new URL('game/race/career/campaign.js', base));
+          for (const sport of [4, 5]) {
+            for (const elite of [1, 6]) {
+              const progress = loadCareer(null);
+              for (const event of careerEvents) {
+                const car = careerCars.find(({model}) => model === [2, sport, elite][event.tier]);
+                if (!progress.owned.includes(car.model) && !buyCareerCar(progress, car)) return false;
+                if (!canEnter(progress, event, car)) return false;
+                const lap = {valid: true, trackId: event.track, lapTimeMs: event.targetMs - 1};
+                if (recordCareerLap(progress, event, car, {...lap, valid: false})) return false;
+                if (recordCareerLap(progress, event, car, {...lap, lapTimeMs: event.targetMs})) return false;
+                if (recordCareerLap(progress, event, car, lap) !== event.purse) return false;
+                if (recordCareerLap(progress, event, car, {...lap, lapTimeMs: event.targetMs - 2})) return false;
+                const other = careerCars.find(option => option.tier === event.tier && option !== car);
+                if (other && !careerComplete(progress) && !careerCarOffer(progress, other)) return false;
+              }
+              if (!careerComplete(loadCareer(JSON.stringify(progress)))) return false;
+            }
+          }
+          return true;
+        }""", url)
+        page.locator("#main-career").click()
+        assert page.locator("#career-balance").inner_text() == "150 cr"
+        assert page.get_by_role("button", name="Race in Toyota Corolla").count() == 2
+        page.locator("#career-back").click()
+        assert page.evaluate("""async base => {
           const {FixedStepClock} = await import(new URL('game/physics/fixed-step-clock.js', base));
           const clock = new FixedStepClock(60);
           clock.reset(0);

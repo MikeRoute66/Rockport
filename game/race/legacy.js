@@ -16,6 +16,8 @@ import { StockSurfacePixels } from "./tracks/stock-surface.js";
 import { FixedStepClock } from "../physics/fixed-step-clock.js";
 import { PhysicsConnection } from "../physics/connection.js?v=steering-3";
 import { localRaceApi } from "./local-api.js";
+import { buyCareerCar, canEnter, loadCareer, recordCareerLap } from "./career/campaign.js";
+import { renderCareerBoard } from "./career/board.js";
 
 const lightweightRaceGraphics = new URLSearchParams(window.location.search).get("lite") !== "0";
 
@@ -5282,9 +5284,24 @@ async function i(e, t, n = !1) {
       x.fillText(t.started ? "start: first movement" : "waiting for movement", k(22), w(256));
       x.restore()
     }
+    let careerRun = null;
+
     function handleFinishCrossing(state, user) {
-      const result = finishLap(state, user);
+      const result = finishLap(state, user, { recordBest: !careerRun });
       if (!result) return;
+      if (careerRun) {
+        const { event, car, key } = careerRun;
+        const progress = readCareerProgress(key, careerRun.progress);
+        const earned = recordCareerLap(progress, event, car, result);
+        const saved = saveCareerProgress(key, progress);
+        careerRun.progress = progress;
+        const time = formatLapTime(result.lapTimeMs, false);
+        const message = !result.valid ? "Lap invalidated" : result.lapTimeMs >= event.targetMs
+          ? `${time} · Target missed` : earned ? `${time} · Target beaten · +${earned.toLocaleString()} cr`
+          : `${time} · Target beaten`;
+        document.getElementById("career-lap-status").textContent = saved ? message : `${message} · Progress could not be saved`;
+        return;
+      }
       const { valid, trackId, lapTimeMs, personalBest } = result;
       __pistonSend({
         type: "replay_lap_result",
@@ -8163,6 +8180,72 @@ async function i(e, t, n = !1) {
       for (; e.firstChild;) n.appendChild(e.firstChild)
     }
 
+    function readCareerProgress(key, fallback = loadCareer(null)) {
+      try {
+        return loadCareer(getProfileStorageItem(key));
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveCareerProgress(key, progress) {
+      try {
+        setProfileStorageItem(key, JSON.stringify(progress));
+      } catch {
+        return false;
+      }
+      return true;
+    }
+
+    function startCareerAttempt(state, user) {
+      __pistonHardPauseShutdown(state);
+      const { event, car } = careerRun;
+      state.activeTrack = event.track;
+      state.activeModel = car.model;
+      state.customModelId = null;
+      state.__pistonOnFinishPrev = false;
+      state.previousLap = null;
+      state.setAttributes(user, true, true);
+      state.bestLap = ue;
+      state.pause = true;
+      state.timeshow = "3";
+      state.bigTimeShowing = 120;
+      document.getElementById("career-target").textContent =
+        `${u[event.track].name} · Beat ${formatLapTime(event.targetMs, false)}`;
+      document.getElementById("career-lap-status").textContent = "";
+      document.getElementById("career-pause").hidden = true;
+      document.getElementById("career-race-info").hidden = false;
+      t()("#career-page").hide();
+      t()("#pause-button").show();
+      window.__pistonFitQuickRaceFrame?.();
+    }
+
+    function showCareerBoard(state, user, progress, key) {
+      __pistonRestoreStandalonePanel();
+      t()("#main-menu, #standalone-page, #pause-menu, #pause-button").hide();
+      t()("#career-page").show();
+      renderCareerBoard(progress, u, h, {
+        race(event, car) {
+          if (!canEnter(progress, event, car)) return;
+          const quickRace = { ...state };
+          // setAttributes updates an existing image in place. Keep the Quick Race image intact.
+          state.carImg = null;
+          careerRun = { event, car, progress, key, quickRace };
+          startCareerAttempt(state, user);
+        },
+        buy(car) {
+          const next = readCareerProgress(key, progress);
+          if (!buyCareerCar(next, car)) {
+            showCareerBoard(state, user, next, key);
+            return;
+          }
+          if (saveCareerProgress(key, next)) showCareerBoard(state, user, next, key);
+          else document.getElementById("career-status").textContent = "Browser storage is unavailable. Purchase could not be saved.";
+        },
+      });
+      window.__pistonFitQuickRaceFrame?.();
+    }
+
     async function __pistonOpenStandaloneTab(tab, title, state, user) {
       __pistonRestoreStandalonePanel(), await se(tab, state, user);
       const e = document.getElementById("m" + tab),
@@ -8176,12 +8259,22 @@ async function i(e, t, n = !1) {
 
     function __pistonBindMainMenu(state, user) {
       t()("#main-career").off("click").on("click", (function () {
-        __pistonRestoreStandalonePanel(), t()("#main-menu").hide(), t()("#standalone-page")
-          .hide(), t()("#pause-menu").hide(), t()("#pause-button").hide(), t()("#career-page")
-          .show()
+        const key = "career_v1";
+        showCareerBoard(state, user, readCareerProgress(key), key);
       })), t()("#career-back").off("click").on("click", (function () {
         __pistonShowMainMenu()
-      })), t()("#standalone-back").off("click").on("click", (function () {
+      })), t()("#career-restart").off("click").on("click", () => {
+        if (careerRun) startCareerAttempt(state, user);
+      }), t()("#career-exit").off("click").on("click", () => {
+        if (!careerRun) return;
+        const { quickRace, progress, key } = careerRun;
+        __pistonHardPauseShutdown(state);
+        Object.assign(state, quickRace);
+        careerRun = null;
+        document.getElementById("career-race-info").hidden = true;
+        document.getElementById("career-pause").hidden = true;
+        showCareerBoard(state, user, progress, key);
+      }), t()("#standalone-back").off("click").on("click", (function () {
         __pistonShowMainMenu()
       })), t()("#main-quick-race").off("click").on("click", (function () {
         __pistonOpenMenuTab(["leaderboard", "customs", "overall"].includes(re) ? re :
@@ -8314,6 +8407,7 @@ async function i(e, t, n = !1) {
         ]
       }
       save() {
+        if (careerRun) return;
         var e = JSON.parse(JSON.stringify(this));
         ce.forEach((t => delete e[t])), setProfileStorageItem("savedState1", JSON.stringify(
           e))
@@ -8594,6 +8688,10 @@ async function i(e, t, n = !1) {
             __pistonSetControlKey(e, n0, true)
         })), t()(document).on("keyup", (function (t) {
           const r0 = 1 === t.key.length ? t.key.toLowerCase() : t.key;
+          if (careerRun && r0 === "Shift") {
+            startCareerAttempt(e, n);
+            return;
+          }
           "p" == r0 && !(document.getElementById("main-menu") && "none" !== document
               .getElementById("main-menu").style.display) && !(document.getElementById(
               "career-page") && "none" !== document.getElementById("career-page").style
@@ -8628,6 +8726,18 @@ async function i(e, t, n = !1) {
     }
 
     function ve(e, n) {
+      if (careerRun) {
+        const panel = document.getElementById("career-pause");
+        if (!panel.hidden) startCareerAttempt(e, n);
+        else {
+          e.pause = true;
+          e.timeshow = "";
+          __pistonHardPauseShutdown(e);
+          panel.hidden = false;
+          document.getElementById("career-restart").focus();
+        }
+        return;
+      }
       t()("#ctx2").css("display", e.showMiniMap ? "block" : "none"), e.save(), e.pause ? (t()(
           "#pause-menu").hide(), t()("#pause-button").show(), e.bigTimeShowing = 120,
         "dragred" != e.timeshow && (e.timeshow = e.countdownLength.toString())) : (e
