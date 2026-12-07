@@ -6,7 +6,16 @@
   <title>Rockport Replays</title>
   <link rel="stylesheet" href="replays.css">
   <script type="module" src="viewer.js"></script>
-    <script async src="https://gc.zgo.at/count.js" data-goatcounter="https://mikeroute66.goatcounter.com/count" data-goatcounter-settings='{"path":"/Rockport/","no_events":true}'></script>
+    <script>
+    if (location.hostname === 'mikeroute66.github.io' && location.pathname.startsWith('/Rockport/')) {
+      const script = document.createElement('script');
+      script.src = 'https://gc.zgo.at/count.js';
+      script.async = true;
+      script.dataset.goatcounter = 'https://mikeroute66.goatcounter.com/count';
+      script.dataset.goatcounterSettings = JSON.stringify({ path: '/Rockport/', no_events: true });
+      document.head.append(script);
+    }
+    </script>
 </head>
 <body>
   <main>
