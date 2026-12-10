@@ -497,6 +497,10 @@ class EngineModel {
             return durability.isBlown();
         }
 
+        void restoreCareerFailure() {
+            durability.restoreCareerFailure();
+        }
+
 	        void step(double dtSeconds) {
             if (durability.isBlown()) {
                 s.torque = 0;

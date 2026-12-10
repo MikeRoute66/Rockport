@@ -6,7 +6,7 @@ export class PhysicsConnection extends EventTarget {
   #pendingControls = null;
   #controlsInFlight = false;
   #supportsRaceControls = false;
-  #worker = new Worker(new URL("./worker.js?v=steering-3", import.meta.url), { type: "module" });
+  #worker = new Worker(new URL("./worker.js?v=career-drag-2", import.meta.url), { type: "module" });
   #visibility = () => this.#worker.postMessage({ type: "visibility", hidden: document.hidden });
 
   constructor() {

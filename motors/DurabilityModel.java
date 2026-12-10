@@ -41,6 +41,11 @@ final class DurabilityModel {
         return blown;
     }
 
+    void restoreCareerFailure() {
+        blown = true;
+        blownPart = "PREVIOUS_FAILURE";
+    }
+
     double failureForceN() {
         return rodLimitN;
     }

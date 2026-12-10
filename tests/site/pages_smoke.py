@@ -58,33 +58,55 @@ def check_site(url, channel):
           };""")
         page.goto(url)
         assert page.evaluate("""async base => {
-          const {
-            careerEvents, careerCars, careerComplete, careerCarOffer,
-            canEnter, buyCareerCar, loadCareer, recordCareerLap
-          } = await import(new URL('game/race/career/campaign.js', base));
-          for (const sport of [4, 5]) {
-            for (const elite of [1, 6]) {
-              const progress = loadCareer(null);
-              for (const event of careerEvents) {
-                const car = careerCars.find(({model}) => model === [2, sport, elite][event.tier]);
-                if (!progress.owned.includes(car.model) && !buyCareerCar(progress, car)) return false;
-                if (!canEnter(progress, event, car)) return false;
-                const lap = {valid: true, trackId: event.track, lapTimeMs: event.targetMs - 1};
-                if (recordCareerLap(progress, event, car, {...lap, valid: false})) return false;
-                if (recordCareerLap(progress, event, car, {...lap, lapTimeMs: event.targetMs})) return false;
-                if (recordCareerLap(progress, event, car, lap) !== event.purse) return false;
-                if (recordCareerLap(progress, event, car, {...lap, lapTimeMs: event.targetMs - 2})) return false;
-                const other = careerCars.find(option => option.tier === event.tier && option !== car);
-                if (other && !careerComplete(progress) && !careerCarOffer(progress, other)) return false;
-              }
-              if (!careerComplete(loadCareer(JSON.stringify(progress)))) return false;
-            }
-          }
-          return true;
+          const {careerEvents, eventUnlocked, loadCareer, recordDragResult} =
+            await import(new URL('game/race/career/campaign.js', base));
+          const {applyRaceDamage, buildForRace, garageAction, installedPart} =
+            await import(new URL('game/car_builder/career/parts.js', base));
+          const {careerStage, updateCareerDrag} = await import(new URL('game/race/career/drag.js', base));
+          const [first, second] = careerEvents;
+          let progress = loadCareer(null);
+          if (eventUnlocked(progress, second) || garageAction(progress, 'buy', 'sport-engine')) return false;
+          if (recordDragResult(progress, first, first.targetMs) || eventUnlocked(progress, second)) return false;
+          if (recordDragResult(progress, first, first.targetMs - 1) !== first.purse || !eventUnlocked(progress, second)) return false;
+          if (recordDragResult(progress, first, first.targetMs - 2) !== first.repeatPurse) return false;
+          if (recordDragResult(progress, second, second.targetMs - 1) !== second.purse) return false;
+          if (recordDragResult(progress, second, second.targetMs - 2)) return false;
+          if (!garageAction(progress, 'buy', 'sport-engine')) return false;
+          const original = installedPart(progress, 'engine');
+          const sport = progress.inventory.find(item => item.part === 'sport-engine');
+          garageAction(progress, 'fit', sport.id);
+          if (buildForRace(progress).setup[1] <= 1) return false;
+          if (!applyRaceDamage(progress, buildForRace(progress), 2 | 1024)) return false;
+          progress = loadCareer(JSON.stringify(progress));
+          if (buildForRace(progress).damage !== (2 | 1024)) return false;
+          garageAction(progress, 'fit', original.id);
+          if (buildForRace(progress).damage !== 1024) return false;
+          const balance = progress.credits;
+          garageAction(progress, 'sell', sport.id);
+          if (progress.credits !== balance) return false;
+          if (!garageAction(progress, 'reclaim', 'road-tires')) return false;
+          garageAction(progress, 'fit', progress.inventory.at(-1).id);
+          if (buildForRace(progress).damage) return false;
+
+          const run = {event: first, timing: {}};
+          const sample = (t, distance, y = careerStage.y) => ({t, x: careerStage.x + distance * 9, y});
+          updateCareerDrag(run, sample(.1, 0));
+          updateCareerDrag(run, sample(.2, .05));
+          const result = updateCareerDrag(run, sample(10.2, first.meters + .05));
+          return result?.timeMs === 10000 && !updateCareerDrag(run, sample(12, 300))
+            && updateCareerDrag({event: first, timing: {}}, sample(1, 3, careerStage.y + 100))?.invalid;
         }""", url)
         page.locator("#main-career").click()
         assert page.locator("#career-balance").inner_text() == "150 cr"
-        assert page.get_by_role("button", name="Race in Toyota Corolla").count() == 2
+        assert page.locator("#career-events").get_by_role("button", name="Race", exact=True).count() == 1
+        page.get_by_role("link", name="Open Car Builder").click()
+        page.get_by_role("heading", name="Career Car Builder").wait_for()
+        page.get_by_role("button", name="Tires", exact=True).click()
+        page.get_by_role("button", name="Buy for 85 cr").click()
+        page.get_by_role("button", name="Fit Road tire set").click()
+        page.get_by_role("link", name="Back to Career").click()
+        page.locator("#career-page").wait_for()
+        assert page.locator("#career-balance").inner_text() == "65 cr"
         page.locator("#career-back").click()
         assert page.evaluate("""async base => {
           const {FixedStepClock} = await import(new URL('game/physics/fixed-step-clock.js', base));
@@ -96,6 +118,30 @@ def check_site(url, channel):
           clock.reset(3000);
           return normal === 60 && limited === 6 && remaining === 6
             && clock.take(3000, 6) === 0 && clock.take(3100, 6) === 6;
+        }""", url)
+        assert page.evaluate("""async base => {
+          const engine = await import(new URL('game/physics/engine.js', base));
+          const presets = await fetch(new URL('game/data/car_presets.json', base));
+          engine.addCarData('car_presets.json', await presets.text());
+          engine.startSeeded(73);
+          const send = command => engine.send(JSON.stringify(command));
+          function test(starter) {
+            send({type: 'init', car: 'Toyota Corolla', track_id: 5, ...starter});
+            let state;
+            for (let tick = 0; tick < 120; tick++) {
+              send({type: 'input', throttle: 1, forward_cmd: true, race_active: true, autoshift: true});
+              state = JSON.parse(engine.tick());
+            }
+            return state;
+          }
+          const setup = [100,100,100,100,100,100];
+          const failed = test({career_setup: setup, career_damage: 2 | 1024 | 65536});
+          const replaced = test({career_setup: setup, career_damage: 0});
+          const quickRace = test({});
+          return failed.career_damage === (2 | 1024 | 65536) && failed.speed_mps < 1 && failed.torque_nm === 0
+            && failed.dur_tire_fl_broken && failed.dur_brake_front_broken
+            && replaced.career_damage === 0 && replaced.speed_mps > 1
+            && !('career_damage' in quickRace) && quickRace.speed_mps > 1;
         }""", url)
         page.locator("#main-quick-race").click()
         page.locator("#resume-button").click()

@@ -155,7 +155,7 @@
 			overflow-y: auto;
 		}
 		.career-shell {
-			max-width: 850px;
+			max-width: 980px;
 			margin: auto;
 			padding: 65px 20px 28px;
 			font: 16px/1.5 Ubuntu, sans-serif;
@@ -179,6 +179,10 @@
 			color: #d6cbcb;
 			font-size: 14px;
 		}
+		.career-builder-link {
+			color: #fff;
+			text-decoration: underline;
+		}
 		.career-columns button,
 		#career-pause button {
 			justify-self: start;
@@ -188,6 +192,10 @@
 			border: 1px solid #ae5353;
 			font: inherit;
 			cursor: pointer;
+		}
+		.career-columns button:disabled {
+			opacity: .55;
+			cursor: default;
 		}
 		#career-race-info {
 			position: absolute;
@@ -356,7 +364,7 @@
 	</div>
 	<div id="career-pause" hidden>
 		<h2>Career paused</h2>
-		<p>Restarting begins a fresh attempt. Your completed laps are saved.</p>
+		<p>Restarting begins a fresh attempt. Your results and part damage are saved.</p>
 		<button id="career-restart" type="button">Restart event</button>
 		<button id="career-exit" type="button">Event board</button>
 	</div>
@@ -411,11 +419,12 @@
 	<main class="career-shell">
 		<h1>Career</h1>
 		<p>Balance <strong id="career-balance"></strong></p>
-		<p>Beat each target on a clean lap to earn its one-time prize. Retries are free. Choose one car per class until the final event is complete.</p>
+		<p>Build your car in Car Builder, then beat drag targets to unlock events. First wins earn the main purse. Repeat Club ⅛-mile wins earn 25 credits.</p>
+		<p>The clock starts when you move. Stay in the lane. Salvaged stock replacements are available if you have no working part for a slot.</p>
+		<a class="career-builder-link" href="../car_builder/?career=1">Open Car Builder</a>
 		<p id="career-status" role="status"></p>
 		<div class="career-columns">
 			<section><h2>Events</h2><ul id="career-events"></ul></section>
-			<section><h2>Garage</h2><ul id="career-garage"></ul></section>
 		</div>
 	</main>
 </div>
@@ -788,7 +797,7 @@
 	You do not have access
 </div>
     <script src="shared_mass.js"></script>
-    <script type="module" src="legacy.js?v=career-1"></script>
+    <script type="module" src="legacy.js?v=career-drag-2"></script>
 <script>
 	(function () {
 		const BASE_W = 700;

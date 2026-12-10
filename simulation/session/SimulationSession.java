@@ -63,6 +63,7 @@ import java.util.regex.Pattern;
         private String lastFallbackReason = "";
         private int activeTrackId;
         private boolean dynoMode;
+        private CareerSetup careerSetup;
         private double dynoThrottle01;
         private double dynoBrake01;
         private double dynoLastLoadNm;
@@ -267,6 +268,7 @@ import java.util.regex.Pattern;
                         evMechPowerW = 0.0;
                     }
                 }
+                if (careerSetup != null) driveTorqueNm *= careerSetup.torque();
                 // Smooth commanded torque to avoid abrupt oscillation and stale command swings.
                 if (!powerUnitRuntimes.isEmpty()) {
                     // Multi-motor mode: do not apply a global aggregate torque slew limiter.
@@ -670,6 +672,9 @@ import java.util.regex.Pattern;
                 json.flag("dur_bearing_rear_broken", durBearingRearBroken);
                 json.flag("dur_brake_front_broken", durBrakeFrontBroken);
                 json.flag("dur_brake_rear_broken", durBrakeRearBroken);
+                if (careerSetup != null) {
+                    json.integer("career_damage", drivetrain.careerDamage() | (model.isBlown() ? 2 : 0));
+                }
                 json.decimal("dur_tire_fl_stress", durTireFlStress, 10000);
                 json.decimal("dur_tire_fr_stress", durTireFrStress, 10000);
                 json.decimal("dur_tire_rl_stress", durTireRlStress, 10000);
@@ -695,6 +700,7 @@ import java.util.regex.Pattern;
             synchronized (lock) {
                 switch (type) {
                     case "dyno_init" -> {
+                        careerSetup = null;
                         String car = extractStringField(json, "car");
                         String customModelId = extractStringField(json, "custom_model_id");
                         if (car == null || car.isBlank()) car = "Curve Preview";
@@ -734,11 +740,15 @@ import java.util.regex.Pattern;
                         double startHeading = extractDoubleField(json, "start_heading", Double.NaN);
                         int seq = (int) Math.round(extractDoubleField(json, "init_seq", initSeq + 1));
                         initSeq = Math.max(0, seq);
+                        careerSetup = CareerSetup.from(json);
                         resetForCar(car, startX, startY, startHeading, customModelId, Math.max(0, trackId));
                         bugattiTopSpeedMode = requestedTopSpeedMode;
                         drivetrain.setChironTopSpeedMode(bugattiTopSpeedMode);
                     }
-                    case "reset" -> resetForCar(preset.displayName, Double.NaN, Double.NaN, Double.NaN, null, activeTrackId);
+                    case "reset" -> {
+                        careerSetup = null;
+                        resetForCar(preset.displayName, Double.NaN, Double.NaN, Double.NaN, null, activeTrackId);
+                    }
 
                     case "shift" -> {
                         int dir = (int) Math.round(extractDoubleField(json, "dir", 0.0));
@@ -1260,6 +1270,10 @@ import java.util.regex.Pattern;
                 vehicle = PhysicsVehicleFactory.vehicleForDisplayName(preset.displayName, preset.engineKind);
                 dtCfg = PhysicsVehicleFactory.drivetrainForDisplayName(preset.displayName, preset.engineKind, params);
             }
+            if (careerSetup != null) {
+                vehicle = careerSetup.apply(vehicle);
+                dtCfg = careerSetup.apply(dtCfg);
+            }
             model = new EngineModel(params, random);
             drivetrain = new DrivetrainModel(dtCfg, vehicle);
             activeParams = params;
@@ -1270,7 +1284,11 @@ import java.util.regex.Pattern;
             bugattiTopSpeedMode = false;
             drivetrain.setChironTopSpeedMode(false);
             DrivetrainModel.DurabilityProfile oemDurability = customRuntime != null ? customRuntime.durabilityProfile : oemDurabilityProfileForCar(preset.displayName);
-            drivetrain.configureDurabilityProfile(oemDurability);
+            drivetrain.configureDurabilityProfile(oemDurability, careerSetup == null ? 1.0 : careerSetup.springs());
+            if (careerSetup != null) {
+                drivetrain.restoreCareerDamage(careerSetup.damage());
+                if ((careerSetup.damage() & 2) != 0) model.restoreCareerFailure();
+            }
             drivetrain.setGear(1);
             drivetrain.setVehicleSpeedMps(0.0);
 

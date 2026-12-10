@@ -1,7 +1,7 @@
-import { careerEvents, careerCars, careerComplete, careerCarOffer, canEnter, eventUnlocked } from "./campaign.js";
-import { formatLapTime } from "../timing/lap-clock.js";
+import { careerEvents, cleared, eventUnlocked } from "./campaign.js?v=drag-garage";
+import { buildForRace, slots } from "../../car_builder/career/parts.js";
+import { formatDragSplit } from "../timing/drag-splits.js";
 
-const classes = ["Club", "Sport", "Elite"];
 const credits = amount => `${amount.toLocaleString()} cr`;
 
 function element(tag, content) {
@@ -10,43 +10,33 @@ function element(tag, content) {
   return node;
 }
 
-export function renderCareerBoard(progress, tracks, cars, { race, buy }) {
+function button(label, run, disabled = false) {
+  const control = element("button", label);
+  control.type = "button";
+  control.disabled = disabled;
+  control.onclick = run;
+  return control;
+}
+
+export function renderCareerBoard(progress, { race }) {
   document.getElementById("career-balance").textContent = credits(progress.credits);
-  document.getElementById("career-status").textContent = careerComplete(progress) ? "All target times beaten." : "";
+  const build = buildForRace(progress);
+  document.getElementById("career-status").textContent = [
+    careerEvents.every(event => cleared(progress, event)) ? "All drag targets beaten." : "",
+    build?.damage ? "Fitted parts are damaged. Open Car Builder to replace them." : "",
+  ].filter(Boolean).join(" ");
   const events = document.getElementById("career-events");
   events.replaceChildren();
   for (const event of careerEvents) {
     const row = document.createElement("li");
-    const best = progress.best[event.id];
-    const cleared = best < event.targetMs;
-    row.append(element("strong", tracks[event.track].name),
-      element("span", `${classes[event.tier]} · Beat ${formatLapTime(event.targetMs, false)} · ${cleared ? "Prize collected" : credits(event.purse)}`));
-    if (best) row.append(element("span", `Best ${formatLapTime(best, false)}`));
-    if (!eventUnlocked(progress, event)) row.append(element("span", "Beat the previous class targets"));
-    else {
-      const eligible = careerCars.filter(car => canEnter(progress, event, car));
-      if (!eligible.length) row.append(element("span", "Buy a car in this class"));
-      for (const car of eligible) {
-        const button = element("button", `Race in ${cars[car.model].called}`);
-        button.onclick = () => race(event, car);
-        row.append(button);
-      }
-    }
+    row.append(element("strong", event.name),
+      element("span", `Beat ${formatDragSplit(event.targetMs)} · ${cleared(progress, event) ? "Prize collected" : credits(event.purse)}`));
+    if (progress.best[event.id]) row.append(element("span", `Best ${formatDragSplit(progress.best[event.id])}`));
+    if (event.repeatPurse) row.append(element("span", `${credits(event.repeatPurse)} on repeat wins`));
+    if (!eventUnlocked(progress, event)) row.append(element("span", "Beat the previous event to enter"));
+    else if (!build) row.append(element("span", "Finish the build in Car Builder to enter"));
+    else if (build.damage & slots.chassis.mask) row.append(element("span", "Replace the broken chassis to enter"));
+    else row.append(button("Race", () => race(event)));
     events.append(row);
-  }
-
-  const garage = document.getElementById("career-garage");
-  garage.replaceChildren();
-  for (const car of careerCars) {
-    const row = document.createElement("li");
-    row.append(element("strong", cars[car.model].called), element("span", classes[car.tier]));
-    const offer = careerCarOffer(progress, car);
-    if (offer) row.append(element("span", car.price && offer !== "Owned" ? `${credits(car.price)} · ${offer}` : offer));
-    else {
-      const button = element("button", `Buy for ${credits(car.price)}`);
-      button.onclick = () => buy(car);
-      row.append(button);
-    }
-    garage.append(row);
   }
 }

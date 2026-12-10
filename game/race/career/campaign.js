@@ -1,73 +1,55 @@
-export const careerEvents = [
-  { id: "track-5", track: 4, tier: 0, targetMs: 76_000, purse: 500 },
-  { id: "track-1", track: 0, tier: 0, targetMs: 75_000, purse: 600 },
-  { id: "track-4", track: 3, tier: 1, targetMs: 110_000, purse: 1050 },
-  { id: "track-3", track: 2, tier: 1, targetMs: 108_000, purse: 1200 },
-  { id: "track-2", track: 1, tier: 2, targetMs: 90_000, purse: 950 },
-  { id: "eboladrome", track: 6, tier: 2, targetMs: 70_000, purse: 1150 },
-  { id: "spa", track: 7, tier: 2, targetMs: 115_000, purse: 1500 },
-];
+import { newGarage, parts, slots } from "../../car_builder/career/parts.js";
 
-export const careerCars = [
-  { model: 2, tier: 0, price: 0 },
-  { model: 5, tier: 1, price: 900 },
-  { model: 4, tier: 1, price: 1200 },
-  { model: 6, tier: 2, price: 1950 },
-  { model: 1, tier: 2, price: 2200 },
+export const careerEvents = [
+  { id: "club-eighth", name: "Club ⅛ mile", meters: 201.168, targetMs: 12_800, purse: 290, repeatPurse: 25 },
+  { id: "club-quarter", name: "Club ¼ mile", meters: 402.336, targetMs: 19_700, purse: 320 },
+  { id: "sport-eighth", name: "Sport ⅛ mile", meters: 201.168, targetMs: 11_700, purse: 390 },
+  { id: "sport-quarter", name: "Sport ¼ mile", meters: 402.336, targetMs: 17_400, purse: 450 },
+  { id: "pro-quarter", name: "Pro ¼ mile", meters: 402.336, targetMs: 16_800, purse: 600 },
 ];
 
 export function eventUnlocked(progress, event) {
-  return careerEvents.every(previous => previous.tier >= event.tier || progress.best[previous.id] < previous.targetMs);
+  const index = careerEvents.indexOf(event);
+  return index >= 0 && (index === 0 || cleared(progress, careerEvents[index - 1]));
 }
 
-export function canEnter(progress, event, car) {
-  return eventUnlocked(progress, event) && car.tier === event.tier && progress.owned.includes(car.model);
+export function cleared(progress, event) {
+  return progress.best[event.id] < event.targetMs;
 }
 
-export function careerComplete(progress) {
-  return careerEvents.every(event => progress.best[event.id] < event.targetMs);
+export function recordDragResult(progress, event, timeMs) {
+  if (!eventUnlocked(progress, event) || !Number.isSafeInteger(timeMs) || timeMs <= 0) return 0;
+  const purse = timeMs < event.targetMs ? (cleared(progress, event) ? event.repeatPurse ?? 0 : event.purse) : 0;
+  if (timeMs < (progress.best[event.id] ?? Infinity)) progress.best[event.id] = timeMs;
+  progress.credits += purse;
+  return purse;
 }
 
-export function careerCarOffer(progress, car) {
-  if (progress.owned.includes(car.model)) return "Owned";
-  if (!careerEvents.some(event => event.tier === car.tier && eventUnlocked(progress, event))) return "Locked";
-  if (!careerComplete(progress) && careerCars.some(other => other.tier === car.tier && progress.owned.includes(other.model))) {
-    return "Available after the final event";
-  }
-  if (progress.credits < car.price) return "Insufficient credits";
-  return "";
-}
-
-export function buyCareerCar(progress, car) {
-  if (careerCarOffer(progress, car)) return false;
-  progress.credits -= car.price;
-  progress.owned.push(car.model);
-  return true;
-}
-
-export function recordCareerLap(progress, event, car, result) {
-  const time = result.lapTimeMs;
-  if (!result.valid || result.trackId !== event.track || !Number.isSafeInteger(time) || time <= 0
-      || !canEnter(progress, event, car) || time >= (progress.best[event.id] ?? Infinity)) return 0;
-  const earned = time < event.targetMs && !(progress.best[event.id] < event.targetMs) ? event.purse : 0;
-  progress.best[event.id] = time;
-  progress.credits += earned;
-  return earned;
-}
-
-export function loadCareer(serialized) {
-  const fresh = { credits: 150, owned: [2], best: {} };
+export function loadCareer(serialized, legacyCredits = 150) {
+  let saved;
   try {
-    const saved = JSON.parse(serialized);
-    if (!Number.isSafeInteger(saved?.credits) || saved.credits < 0) return fresh;
-    fresh.credits = saved.credits;
-    fresh.owned.push(...careerCars.filter(car => car.price && saved.owned?.includes(car.model)).map(car => car.model));
-    for (const event of careerEvents) {
-      const time = saved.best?.[event.id];
-      if (Number.isSafeInteger(time) && time > 0) fresh.best[event.id] = time;
-    }
+    saved = JSON.parse(serialized);
   } catch {
-    return fresh;
+    return newGarage(legacyCredits);
   }
-  return fresh;
+  if (!Number.isSafeInteger(saved?.credits) || saved.credits < 0 || !Array.isArray(saved.inventory)) {
+    return newGarage(legacyCredits);
+  }
+  const progress = { credits: saved.credits, inventory: [], fitted: {}, nextId: 1, best: {} };
+  const ids = new Set();
+  for (const item of saved.inventory) {
+    if (!item || !Object.hasOwn(parts, item.part) || !Number.isSafeInteger(item.id)
+        || item.id < 1 || ids.has(item.id)) continue;
+    ids.add(item.id);
+    const { slot } = parts[item.part];
+    progress.inventory.push({ id: item.id, part: item.part, damage: item.damage & slots[slot].mask, reclaimed: item.reclaimed === true });
+    if (saved.fitted?.[slot] === item.id) progress.fitted[slot] = item.id;
+    progress.nextId = Math.max(progress.nextId, item.id + 1);
+  }
+  if (Number.isSafeInteger(saved.nextId)) progress.nextId = Math.max(progress.nextId, saved.nextId);
+  for (const event of careerEvents) {
+    const time = saved.best?.[event.id];
+    if (Number.isSafeInteger(time) && time > 0) progress.best[event.id] = time;
+  }
+  return progress;
 }

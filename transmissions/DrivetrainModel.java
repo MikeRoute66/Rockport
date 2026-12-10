@@ -838,6 +838,39 @@ public final class DrivetrainModel {
     public boolean isSuspensionFrontBroken() { return suspensionFrontBroken; }
     public boolean isSuspensionRearBroken() { return suspensionRearBroken; }
     public boolean isChassisBroken() { return chassisBroken; }
+
+    // Bit 1 is reserved for the engine. The garage stores these bits on the fitted parts.
+    int careerDamage() {
+        boolean[] failed = { chassisBroken, false, clutchBroken, gearboxBroken, differentialBroken,
+                driveshaftBroken, axleFrontBroken, axleRearBroken, wheelBearingFrontBroken,
+                wheelBearingRearBroken, tireFlBroken, tireFrBroken, tireRlBroken, tireRrBroken,
+                suspensionFrontBroken, suspensionRearBroken, brakeFrontBroken, brakeRearBroken };
+        int mask = 0;
+        for (int bit = 0; bit < failed.length; bit++) {
+            if (failed[bit]) mask |= 1 << bit;
+        }
+        return mask;
+    }
+
+    void restoreCareerDamage(int mask) {
+        chassisBroken = (mask & 1) != 0;
+        clutchBroken = (mask & (1 << 2)) != 0;
+        gearboxBroken = (mask & (1 << 3)) != 0;
+        differentialBroken = (mask & (1 << 4)) != 0;
+        driveshaftBroken = (mask & (1 << 5)) != 0;
+        axleFrontBroken = (mask & (1 << 6)) != 0;
+        axleRearBroken = (mask & (1 << 7)) != 0;
+        wheelBearingFrontBroken = (mask & (1 << 8)) != 0;
+        wheelBearingRearBroken = (mask & (1 << 9)) != 0;
+        tireFlBroken = (mask & (1 << 10)) != 0;
+        tireFrBroken = (mask & (1 << 11)) != 0;
+        tireRlBroken = (mask & (1 << 12)) != 0;
+        tireRrBroken = (mask & (1 << 13)) != 0;
+        suspensionFrontBroken = (mask & (1 << 14)) != 0;
+        suspensionRearBroken = (mask & (1 << 15)) != 0;
+        brakeFrontBroken = (mask & (1 << 16)) != 0;
+        brakeRearBroken = (mask & (1 << 17)) != 0;
+    }
     public boolean isClutchBroken() { return clutchBroken; }
     public boolean isGearboxBroken() { return gearboxBroken; }
     public boolean isDifferentialBroken() { return differentialBroken; }
@@ -867,6 +900,10 @@ public final class DrivetrainModel {
     public double getBrakeRearStress01() { return brakeRearStress01; }
 
     public void configureDurabilityProfile(DurabilityProfile profile) {
+        configureDurabilityProfile(profile, 1.0);
+    }
+
+    void configureDurabilityProfile(DurabilityProfile profile, double springScale) {
         treadContactMode = false;
         treadRollingResistanceScale = 1.0;
         treadLongitudinalMuScale = 1.0;
@@ -1058,8 +1095,8 @@ public final class DrivetrainModel {
         double derivedRearSpring = deriveAxleSpringRateNPerM(rearAxleStatic, rearSuspType, chassisMat, false);
         tuningFrontSpringRateNPerM = profile != null ? profile.dimensionFor("kin_spring_front_n_per_m", derivedFrontSpring) : derivedFrontSpring;
         tuningRearSpringRateNPerM = profile != null ? profile.dimensionFor("kin_spring_rear_n_per_m", derivedRearSpring) : derivedRearSpring;
-        tuningFrontSpringRateNPerM = clamp(tuningFrontSpringRateNPerM, 15_000.0, 300_000.0);
-        tuningRearSpringRateNPerM = clamp(tuningRearSpringRateNPerM, 15_000.0, 300_000.0);
+        tuningFrontSpringRateNPerM = clamp(tuningFrontSpringRateNPerM * springScale, 15_000.0, 300_000.0);
+        tuningRearSpringRateNPerM = clamp(tuningRearSpringRateNPerM * springScale, 15_000.0, 300_000.0);
 
         double derivedFrontArb = deriveArbRateNmPerDeg(tuningFrontSpringRateNPerM, frontSuspType, true);
         double derivedRearArb = deriveArbRateNmPerDeg(tuningRearSpringRateNPerM, rearSuspType, false);

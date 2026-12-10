@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Car Builder</title>
-  <link rel="stylesheet" href="styles/builder.css">
+  <link rel="stylesheet" href="styles/builder.css?v=career-drag-2">
     <script>
     if (location.hostname === 'mikeroute66.github.io' && location.pathname.startsWith('/Rockport/')) {
       const script = document.createElement('script');
@@ -23,8 +23,8 @@
     <section class="card">
       <div class="title">
         <div>
-          <h1>Car Builder</h1>
-          <div class="hint">Menu-driven editor in separate tab</div>
+          <h1 id="builder-title">Car Builder</h1>
+          <div class="hint" id="builder-subtitle">Menu-driven editor in separate tab</div>
         </div>
         <div class="mode-picker">
           <label for="builderExperienceMode">Accessibility Mode</label>
@@ -81,6 +81,8 @@
       <div id="status" class="status">Ready.</div>
 
       <div id="builderMainPage" class="builder-page">
+      <p id="career-builder-account">Balance <strong id="career-builder-balance"></strong></p>
+      <div id="sandbox-model-controls">
       <div class="row">
         <input id="modelName" name="carSandboxCarName" type="text" placeholder="Car Name" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1; min-width: 240px;">
         <input id="authorName" type="hidden" placeholder="Author Name" readonly>
@@ -135,6 +137,7 @@
         </div>
       </div>
 
+      </div>
       <div class="menu-bar" id="topMenu"></div>
       <div class="menu-grid">
         <aside class="submenu-list" id="subMenu"></aside>
@@ -145,7 +148,7 @@
             <div class="hint" style="margin-bottom:6px;">Estimated Mass + Cost Breakdown</div>
             <div id="massBreakdown" class="mass-grid"></div>
           </div>
-          <details style="margin-top:10px;">
+          <details id="sandbox-spec" style="margin-top:10px;">
             <summary class="hint">Raw Spec JSON</summary>
             <textarea id="specJson" readonly></textarea>
           </details>
@@ -154,7 +157,7 @@
       </div>
     </section>
 
-    <aside class="card">
+    <aside class="card" id="sandbox-saved-models">
       <div class="title">
         <h1>Saved Models</h1>
       </div>
@@ -221,6 +224,6 @@
   </div>
   <script src="../assets/vendor/jszip/jszip.min.js"></script>
   <script src="../race/shared_mass.js"></script>
-  <script type="module" src="car_builder.js"></script>
+  <script type="module" src="car_builder.js?v=career-drag-2"></script>
 </body>
 </html>

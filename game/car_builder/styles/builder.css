@@ -580,3 +580,38 @@
     }
 
 .return-to-race { display: inline-block; margin: .75rem 1rem; color: #bcd8fb; }
+#career-builder-account {
+  display: none;
+}
+
+.career-builder #career-builder-account {
+  display: block;
+}
+
+.career-builder #sandbox-model-controls,
+.career-builder #sandbox-saved-models,
+.career-builder #btnExportModel,
+.career-builder .mode-picker,
+.career-builder #subMenu,
+.career-builder .mass-box,
+.career-builder #sandbox-spec {
+  display: none;
+}
+
+.career-builder .wrap,
+.career-builder .menu-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.career-builder #fieldGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+}
+
+.career-part {
+  border-top: 1px solid #45353a;
+  padding: 12px 0;
+}
+
+.career-part button {
+  margin: 0 6px 6px 0;
+}

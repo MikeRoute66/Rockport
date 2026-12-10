@@ -1,6 +1,8 @@
 import { downloadModel } from "./model-export.js";
 import { PhysicsConnection } from "../physics/connection.js";
 import { localBuilderApi, listTemplates } from "./local-api.js";
+import { openCareerEditor } from "./career/editor.js";
+import { renderComponentMenu } from "./component-menu.js";
 
 function escapeHtml(value) {
   const node = document.createElement("div");
@@ -7990,22 +7992,12 @@ function syncRawSpecEditor() {
 }
 
 function renderTopMenu() {
-  const root = el("topMenu");
-  root.innerHTML = "";
-  const topMenus = getTopMenuDefs();
-  for (const m of topMenus) {
-    const b = document.createElement("button");
-    b.className = "menu-btn" + (state.activeTop === m.key ? " active" : "");
-    b.textContent = m.label;
-    b.addEventListener("click", () => {
-      state.activeTop = m.key;
-      const list = getSubMenuDefs(m.key);
-      const first = list[0];
-      if (first) state.activeSub = first.key;
-      renderMenusAndFields();
-    });
-    root.appendChild(b);
-  }
+  renderComponentMenu(el("topMenu"), getTopMenuDefs(), state.activeTop, key => {
+    state.activeTop = key;
+    const [first] = getSubMenuDefs(key);
+    if (first) state.activeSub = first.key;
+    renderMenusAndFields();
+  });
 }
 
 function updateBuilderChromeForMode() {
@@ -11746,6 +11738,10 @@ function bindActions() {
 }
 
 async function init() {
+  if (new URLSearchParams(location.search).get("career") === "1") {
+    openCareerEditor(el, setStatus);
+    return;
+  }
   const startupWarnings = [];
   const safe = async (label, fn) => {
     try {
